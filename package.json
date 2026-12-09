@@ -1,0 +1,73 @@
+{
+  "name": "minecraft-data-extractor",
+  "version": "1.0.0",
+  "description": "Extract Minecraft block, item and entity data by decompiling the game's source.",
+  "keywords": [
+    "minecraft",
+    "minecraft-data"
+  ],
+  "homepage": "https://github.com/CommandLeo/minecraft-data-extractor#readme",
+  "bugs": "https://github.com/CommandLeo/minecraft-data-extractor/issues",
+  "license": "LGPL-3.0-or-later",
+  "author": "CommandLeo",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CommandLeo/minecraft-data-extractor.git"
+  },
+  "bin": {
+    "minecraft-data-extractor": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "docs"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "imports": {
+    "#core/*": "./src/core/*.ts",
+    "#features/*": "./src/features/*.ts",
+    "#minecraft/*": "./src/minecraft-*.ts",
+    "#types/*": "./src/*-types.ts"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "extract:all": "bun run src/cli.ts all -c .cache -o {version}.json",
+    "extract:items": "bun run src/cli.ts items -c .cache -o items-{version}.json",
+    "extract:blocks": "bun run src/cli.ts blocks -c .cache -o blocks-{version}.json",
+    "extract:entities": "bun run src/cli.ts entities -c .cache -o entities-{version}.json",
+    "build": "tsdown",
+    "prepack": "bun run build",
+    "test": "bun test",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@run-slicer/vf": "^0.7.0-1.12.0",
+    "adm-zip": "^0.6.1",
+    "commander": "^15.1.0",
+    "env-paths": "^4.0.0",
+    "node-stream-zip": "^1.17.0",
+    "tree-sitter": "^0.25.1",
+    "tree-sitter-java": "^0.23.5"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@types/node": "^22.20.5",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "tsdown": "^0.23.9",
+    "typescript": "7.1.0-beta"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
