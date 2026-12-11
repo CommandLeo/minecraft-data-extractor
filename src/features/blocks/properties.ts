@@ -310,6 +310,7 @@ export const BLOCK_PROPERTIES = {
     name: "Redirects redstone dust",
     kind: "boolean",
     conditional: true,
+    literals: ["directional"],
   },
   emitsRedstonePower: {
     name: "Emits redstone power",
@@ -367,6 +368,7 @@ export const BLOCK_PROPERTIES = {
     name: "Sticky",
     kind: "boolean",
     conditional: true,
+    literals: ["partial"],
   },
   blockTags: {
     name: "Block tags",

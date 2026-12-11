@@ -30,6 +30,7 @@ There is no CI; these local commands are the source of truth. Tests are in-memor
      unit: "ticks",            // optional
      conditional: true,        // optional: may be a condition map
      range: true,              // optional: may be a numeric set (exact values and [min, max] intervals)
+     literals: ["partial"],    // optional: extra string literals beside kind
      nullable: true,           // optional: emit null (or []) when the row has no value
      ids: true,                // optional: contains ids/tags, stripped of the default minecraft: namespace
    },

@@ -13,6 +13,8 @@ export interface PropertyMeta {
   ids?: boolean;
   /** The numeric value may be a fixed number, a union of exact values and [min, max] intervals, or a condition map of those. */
   range?: boolean;
+  /** String literals the value may take in addition to `kind`, such as `sticky`'s `"partial"`. */
+  literals?: readonly string[];
   /** A field owned by an enabled module is always present; an absent value is `null`, or `[]` for array kinds. */
   nullable?: boolean;
 }

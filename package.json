@@ -1,6 +1,6 @@
 {
   "name": "minecraft-data-extractor",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Extract Minecraft block, item and entity data by decompiling the game's source.",
   "keywords": [
     "minecraft",
