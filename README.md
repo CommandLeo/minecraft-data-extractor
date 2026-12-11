@@ -7,7 +7,7 @@
 
 Extracts block, item and entity data from any Minecraft version since 26.2.
 
-<img src="./assets/demo.gif" width="60%" alt="CLI demo">
+<img src="assets/demo.gif" width="720" alt="CLI demo">
 
 ## Overview
 
