@@ -54,6 +54,7 @@ export const BLOCK_PROPERTIES = {
     kind: "number",
     unit: "pixels",
     conditional: true,
+    literals: ["locational"],
   },
   outerCollisionTop: {
     name: "Outer collision top",
@@ -72,6 +73,7 @@ export const BLOCK_PROPERTIES = {
     kind: "number",
     unit: "pixels",
     conditional: true,
+    literals: ["locational"],
   },
   collisionTop: {
     name: "Collision top",
