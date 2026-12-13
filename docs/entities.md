@@ -42,12 +42,20 @@ The parser also records the builder flags used by `entity.flags` (`fireImmune`, 
 
 Living entities only. Values come from `DefaultAttributes` when the entity type has an entry, else from the entity class's `createAttributes()` chain. Base suppliers are followed through `AttributeSupplier` subclasses, and attributes with no explicit value use the default declared in `Attributes.java`. Only attributes added by the chain are reported.
 
-| Field                 | Type            | Rule                           |
-| --------------------- | --------------- | ------------------------------ |
-| `baseArmor`           | number / map    | `Attributes.ARMOR`.            |
-| `baseAttackDamage`    | number / map    | `Attributes.ATTACK_DAMAGE`.    |
-| `baseAttackKnockback` | number          | `Attributes.ATTACK_KNOCKBACK`. |
-| `stepHeight`          | number (blocks) | `Attributes.STEP_HEIGHT`.      |
+| Field                     | Type            | Rule                               |
+| ------------------------- | --------------- | ---------------------------------- |
+| `baseArmor`               | number / map    | `Attributes.ARMOR`.                |
+| `baseAttackDamage`        | number / map    | `Attributes.ATTACK_DAMAGE`.        |
+| `baseAttackKnockback`     | number          | `Attributes.ATTACK_KNOCKBACK`.     |
+| `stepHeight`              | number (blocks) | `Attributes.STEP_HEIGHT`.          |
+| `baseMovementSpeed`       | number          | `Attributes.MOVEMENT_SPEED`.       |
+| `baseFollowRange`         | number (blocks) | `Attributes.FOLLOW_RANGE`.         |
+| `baseKnockbackResistance` | number          | `Attributes.KNOCKBACK_RESISTANCE`. |
+| `baseJumpStrength`        | number          | `Attributes.JUMP_STRENGTH`.        |
+| `baseFlyingSpeed`         | number          | `Attributes.FLYING_SPEED`.         |
+| `baseSafeFallDistance`    | number (blocks) | `Attributes.SAFE_FALL_DISTANCE`.   |
+
+These are type-level base values. Per-instance `getAttribute(...).setBaseValue(...)` calls in constructors are not read: horse movement speed and jump strength rolls, panda gene speed, baby goat attack damage and killer rabbit armor report the declared base instead.
 
 ### Flags: `entity.flags`
 

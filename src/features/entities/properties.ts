@@ -57,6 +57,38 @@ export const ENTITY_PROPERTIES = {
     kind: "number",
     unit: "blocks",
   },
+  baseMovementSpeed: {
+    nullable: true,
+    name: "Base movement speed",
+    kind: "number",
+  },
+  baseFollowRange: {
+    nullable: true,
+    name: "Base follow range",
+    kind: "number",
+    unit: "blocks",
+  },
+  baseKnockbackResistance: {
+    nullable: true,
+    name: "Base knockback resistance",
+    kind: "number",
+  },
+  baseJumpStrength: {
+    nullable: true,
+    name: "Base jump strength",
+    kind: "number",
+  },
+  baseFlyingSpeed: {
+    nullable: true,
+    name: "Base flying speed",
+    kind: "number",
+  },
+  baseSafeFallDistance: {
+    nullable: true,
+    name: "Base safe fall distance",
+    kind: "number",
+    unit: "blocks",
+  },
   undead: {
     name: "Undead",
     kind: "boolean",

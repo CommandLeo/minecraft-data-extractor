@@ -22,7 +22,18 @@ const FALLBACK_DEFAULTS = new Map([
 export const entityAttributesModule: FeatureModule<EntityData> = {
   id: "entity.attributes",
   group: "entity",
-  properties: ["baseArmor", "baseAttackDamage", "baseAttackKnockback", "stepHeight"],
+  properties: [
+    "baseArmor",
+    "baseAttackDamage",
+    "baseAttackKnockback",
+    "stepHeight",
+    "baseMovementSpeed",
+    "baseFollowRange",
+    "baseKnockbackResistance",
+    "baseJumpStrength",
+    "baseFlyingSpeed",
+    "baseSafeFallDistance",
+  ],
   requires: ["entity.registry", "shared.entity-classes"],
   create(ctx) {
     const { hierarchy, fieldIds } = ctx.data<EntityRegistryData>("entity.registry");
@@ -96,10 +107,22 @@ export const entityAttributesModule: FeatureModule<EntityData> = {
         const attack = attributes.get("ATTACK_DAMAGE");
         const knockback = attributes.get("ATTACK_KNOCKBACK");
         const step = attributes.get("STEP_HEIGHT");
+        const movementSpeed = attributes.get("MOVEMENT_SPEED");
+        const followRange = attributes.get("FOLLOW_RANGE");
+        const knockbackResistance = attributes.get("KNOCKBACK_RESISTANCE");
+        const jumpStrength = attributes.get("JUMP_STRENGTH");
+        const flyingSpeed = attributes.get("FLYING_SPEED");
+        const safeFallDistance = attributes.get("SAFE_FALL_DISTANCE");
         if (armor !== undefined) row.baseArmor = armor;
         if (attack !== undefined) row.baseAttackDamage = attack;
         if (knockback !== undefined) row.baseAttackKnockback = knockback;
         if (step !== undefined) row.stepHeight = step;
+        if (movementSpeed !== undefined) row.baseMovementSpeed = movementSpeed;
+        if (followRange !== undefined) row.baseFollowRange = followRange;
+        if (knockbackResistance !== undefined) row.baseKnockbackResistance = knockbackResistance;
+        if (jumpStrength !== undefined) row.baseJumpStrength = jumpStrength;
+        if (flyingSpeed !== undefined) row.baseFlyingSpeed = flyingSpeed;
+        if (safeFallDistance !== undefined) row.baseSafeFallDistance = safeFallDistance;
       },
     };
     return impl;

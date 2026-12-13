@@ -19,6 +19,12 @@ export interface EntityData {
   baseAttackDamage?: ConditionalValue<number> | null;
   baseAttackKnockback?: number | null;
   stepHeight?: number | null;
+  baseMovementSpeed?: number | null;
+  baseFollowRange?: number | null;
+  baseKnockbackResistance?: number | null;
+  baseJumpStrength?: number | null;
+  baseFlyingSpeed?: number | null;
+  baseSafeFallDistance?: number | null;
   undead?: boolean;
   bucketable?: boolean;
   shearable?: ConditionalValue<boolean>;

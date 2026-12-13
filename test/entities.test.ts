@@ -4,6 +4,7 @@ import { configureLog } from "#core/log";
 import { rangeSet } from "#core/number-set";
 import type { ModuleContext, ModuleImpl } from "#core/pipeline/module";
 import { extractEntityRows } from "#features/entities/extract";
+import { entityAttributesModule } from "#features/entities/modules/attributes";
 import { ridesInBoats } from "#features/entities/modules/traits";
 import { leaderHealthRange, variantValueMap } from "#features/entities/modules/variants";
 import { parseAttributeDefaults, parseAttributeFactory } from "#features/entities/parsers/attributes";
@@ -639,6 +640,48 @@ describe("entity attributes", () => {
         { attribute: "ARMOR", value: 2 },
       ],
     });
+  });
+
+  test("writes the curated attribute fields", () => {
+    const row: EntityData = { id: "zombie", name: "Zombie" };
+    const hierarchy = {
+      internalName: () => undefined,
+      superClass: () => null,
+      methodNames: (name: string) => (name === "test/Zombie" ? new Set(["createAttributes"]) : undefined),
+      extendsClass: () => true,
+    };
+    const ctx = {
+      source: (key: string) => {
+        if (key === "attributes") {
+          return `public class Attributes {
+            public static final Holder<Attribute> KNOCKBACK_RESISTANCE = register("knockback_resistance", new RangedAttribute("attribute.name.knockback_resistance", 0.0, 0.0, 1.0));
+          }`;
+        }
+        if (key === "defaultAttributes") return "";
+        if (key === "entityClass:test/Zombie") {
+          return `public class Zombie {
+            public static Builder createAttributes() {
+              return AttributeSupplier.builder()
+                .add(Attributes.MOVEMENT_SPEED, 0.23F)
+                .add(Attributes.KNOCKBACK_RESISTANCE)
+                .add(Attributes.FOLLOW_RANGE, 35.0);
+            }
+          }`;
+        }
+        return undefined;
+      },
+      data: (key: string) =>
+        key === "entity.registry" ? { hierarchy, entityIds: new Map(), fieldIds: new Map() } : undefined,
+    } as unknown as ModuleContext;
+
+    entityAttributesModule.create(ctx).apply?.(row, ctx, {
+      candidate: { id: "zombie", internalClass: "test/Zombie" },
+    } as EntityRowState);
+
+    expect(row.baseMovementSpeed).toBe(0.23);
+    expect(row.baseKnockbackResistance).toBe(0);
+    expect(row.baseFollowRange).toBe(35);
+    expect(row.baseFlyingSpeed).toBeUndefined();
   });
 });
 
