@@ -16,7 +16,7 @@ import { extractAll } from "./extract-all.ts";
 
 function toRunOptions(options: ExtractionCliOptions): ExtractOptions {
   return {
-    version: options.version,
+    version: options.minecraftVersion,
     cacheDir: options.cache ? (options.cacheDir ?? userCacheDir()) : undefined,
     outputPath: options.output,
     lang: options.lang,

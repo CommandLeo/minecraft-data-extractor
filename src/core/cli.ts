@@ -8,7 +8,7 @@ export function userCacheDir(): string {
 }
 
 export interface ExtractionCliOptions {
-  version?: string;
+  minecraftVersion?: string;
   cacheDir?: string;
   cache: boolean;
   output?: string;
