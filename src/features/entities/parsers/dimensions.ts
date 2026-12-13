@@ -1,6 +1,7 @@
 import type Parser from "tree-sitter";
 
 import {
+  evaluateNumberExpression,
   findMethodDeclaration,
   getMethodArguments,
   getNumberLiteral,
@@ -80,46 +81,14 @@ function evaluateDimensions(node: Parser.SyntaxNode | null | undefined, base: Di
 }
 
 function evaluateNumber(node: Parser.SyntaxNode | null | undefined, base: Dimensions): number | null {
-  if (!node) return null;
-  const literal = getNumberLiteral(node);
-  if (literal !== null) return literal;
-
-  switch (node.type) {
-    case "parenthesized_expression":
-      return evaluateNumber(node.namedChildren[0], base);
-    case "cast_expression":
-      return evaluateNumber(node.childForFieldName("value"), base);
-    case "unary_expression": {
-      const operand = evaluateNumber(node.child(1), base);
-      if (operand === null) return null;
-      return node.child(0)?.text === "-" ? -operand : operand;
-    }
-    case "binary_expression": {
-      const left = evaluateNumber(node.childForFieldName("left"), base);
-      const right = evaluateNumber(node.childForFieldName("right"), base);
-      if (left === null || right === null) return null;
-      switch (node.child(1)?.text) {
-        case "+":
-          return left + right;
-        case "-":
-          return left - right;
-        case "*":
-          return left * right;
-        case "/":
-          return left / right;
-        default:
-          return null;
-      }
-    }
-    case "method_invocation": {
-      const name = node.childForFieldName("name")?.text;
+  return evaluateNumberExpression(node, {
+    resolveCall: call => {
+      const name = call.childForFieldName("name")?.text;
       if (name === "getWidth") return base.width;
       if (name === "getHeight") return base.height;
       return null;
-    }
-    default:
-      return null;
-  }
+    },
+  });
 }
 
 /** Default baby scale used by LivingEntity#getDefaultDimensions. */

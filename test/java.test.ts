@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 
 import {
   evaluateIntExpression,
+  evaluateNumberExpression,
   getFieldAccess,
   getJavaParser,
   getMethodArguments,
@@ -47,6 +48,13 @@ describe("java AST helpers", () => {
     expect(evaluateIntExpression(firstValue("class A { int x = baseUnit * 3 / 2; }"), variables)).toBe(300);
     expect(evaluateIntExpression(firstValue("class A { int x = 1 + baseUnit / 3; }"), variables)).toBe(67);
     expect(evaluateIntExpression(firstValue("class A { int x = (int)(baseUnit * 2); }"), variables)).toBe(400);
+  });
+
+  test("evaluates float expressions and resolved calls", () => {
+    const value = evaluateNumberExpression(firstValue("class A { float x = 1.5F / 2 + getWidth(); }"), {
+      resolveCall: call => (call.childForFieldName("name")?.text === "getWidth" ? 0.5 : null),
+    });
+    expect(value).toBe(1.25);
   });
 
   test("reads method arguments", () => {

@@ -297,7 +297,7 @@ function possibleValues(
     const values: number[] = [];
     for (const a of leftValues) {
       for (const b of rightValues) {
-        const result = applyBinaryOperator(operator, a, b);
+        const result = applyBinaryOperator(operator, a, b, true);
         if (result !== null) values.push(result);
       }
     }

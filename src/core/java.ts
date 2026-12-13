@@ -42,6 +42,22 @@ export function evaluateIntExpression(
   node: Parser.SyntaxNode | null | undefined,
   variables: ReadonlyMap<string, number> = new Map(),
 ): number | null {
+  return evaluateNumberExpression(node, { variables, integerDivision: true });
+}
+
+export interface EvaluateNumberOptions {
+  variables?: ReadonlyMap<string, number>;
+  /** Use Java integer division instead of exact float division. */
+  integerDivision?: boolean;
+  /** Resolves a method invocation such as `getWidth()` or `applyAsInt(bound)`. */
+  resolveCall?: (node: Parser.SyntaxNode) => number | null;
+}
+
+/** Evaluates numeric arithmetic, casts and resolved method calls from a Java expression. */
+export function evaluateNumberExpression(
+  node: Parser.SyntaxNode | null | undefined,
+  { variables = new Map(), integerDivision = false, resolveCall }: EvaluateNumberOptions = {},
+): number | null {
   if (!node) return null;
   const literal = getNumberLiteral(node);
   if (literal !== null) return literal;
@@ -50,12 +66,12 @@ export function evaluateIntExpression(
     case "identifier":
       return variables.get(nodeText(node)) ?? null;
     case "parenthesized_expression":
-      return evaluateIntExpression(node.namedChildren[0], variables);
+      return evaluateNumberExpression(node.namedChildren[0], { variables, integerDivision, resolveCall });
     case "cast_expression":
-      return evaluateIntExpression(node.childForFieldName("value"), variables);
+      return evaluateNumberExpression(node.childForFieldName("value"), { variables, integerDivision, resolveCall });
     case "unary_expression": {
       const op = node.child(0)?.text;
-      const operand = evaluateIntExpression(node.child(1), variables);
+      const operand = evaluateNumberExpression(node.child(1), { variables, integerDivision, resolveCall });
       if (operand === null) return null;
       switch (op) {
         case "-":
@@ -69,23 +85,38 @@ export function evaluateIntExpression(
       }
     }
     case "binary_expression": {
-      const left = evaluateIntExpression(node.childForFieldName("left"), variables);
-      const right = evaluateIntExpression(node.childForFieldName("right"), variables);
+      const left = evaluateNumberExpression(node.childForFieldName("left"), {
+        variables,
+        integerDivision,
+        resolveCall,
+      });
+      const right = evaluateNumberExpression(node.childForFieldName("right"), {
+        variables,
+        integerDivision,
+        resolveCall,
+      });
       if (left === null || right === null) return null;
-      return applyBinaryOperator(node.child(1)?.text ?? "", left, right);
+      return applyBinaryOperator(node.child(1)?.text ?? "", left, right, integerDivision);
     }
+    case "method_invocation":
+      return resolveCall?.(node) ?? null;
     default:
       return null;
   }
 }
 
-/** Applies a Java integer binary operator; null for an unknown operator or division by zero. */
-export function applyBinaryOperator(operator: string, left: number, right: number): number | null {
+/** Applies a Java binary operator; null for an unknown operator or division by zero. */
+export function applyBinaryOperator(
+  operator: string,
+  left: number,
+  right: number,
+  integerDivision = false,
+): number | null {
   switch (operator) {
     case "*":
       return left * right;
     case "/":
-      return right === 0 ? null : Math.trunc(left / right);
+      return right === 0 ? null : integerDivision ? Math.trunc(left / right) : left / right;
     case "%":
       return right === 0 ? null : left % right;
     case "+":

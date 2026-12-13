@@ -1,13 +1,11 @@
 import type Parser from "tree-sitter";
 
 import {
-  applyBinaryOperator,
+  evaluateNumberExpression,
   findMethodDeclaration,
-  getBinaryOperands,
   getMethodArguments,
   getNumberLiteral,
   parseJavaSource,
-  unwrapExpression,
 } from "#core/java";
 import type { NumberRange } from "#types/value";
 
@@ -124,21 +122,14 @@ export function parseGeneratedHealthRange(source: string): NumberRange | null {
 
 /** Bounds of an `IntUnaryOperator` call: 0 at the minimum, bound - 1 at the maximum. */
 function evaluateGeneratedHealth(node: Parser.SyntaxNode, maximum: boolean): number | null {
-  const expression = unwrapExpression(node);
-  const literal = getNumberLiteral(expression);
-  if (literal !== null) return literal;
-
-  if (expression.type === "method_invocation" && expression.childForFieldName("name")?.text === "applyAsInt") {
-    const bound = getNumberLiteral(getMethodArguments(expression)[0]);
-    if (bound === null || bound <= 0) return null;
-    return maximum ? bound - 1 : 0;
-  }
-
-  const binary = getBinaryOperands(expression);
-  if (!binary) return null;
-  const left = evaluateGeneratedHealth(binary.left, maximum);
-  const right = evaluateGeneratedHealth(binary.right, maximum);
-  return left === null || right === null ? null : applyBinaryOperator(binary.operator, left, right);
+  return evaluateNumberExpression(node, {
+    resolveCall: call => {
+      if (call.childForFieldName("name")?.text !== "applyAsInt") return null;
+      const bound = getNumberLiteral(getMethodArguments(call)[0]);
+      if (bound === null || bound <= 0) return null;
+      return maximum ? bound - 1 : 0;
+    },
+  });
 }
 
 const randomizedHealthCache = new WeakMap<Parser.Tree, boolean>();
