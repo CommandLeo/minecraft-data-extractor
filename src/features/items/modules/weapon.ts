@@ -1,10 +1,12 @@
+import type Parser from "tree-sitter";
+
 import { findFieldAccess, getNumberLiteral } from "#core/java";
 import type { FeatureModule } from "#core/pipeline/module";
 import { ITEM_TAG_DIRECTORIES, loadRawTags } from "#core/tags";
 import { parseClassWeaponAttributes } from "#features/items/parsers/class-weapons";
 import { itemRepairableIds } from "#features/items/parsers/common";
 import { parseToolMaterials } from "#features/items/parsers/tool-materials";
-import type { ItemModuleImpl } from "#features/items/types";
+import type { ItemEvalState, ItemModuleImpl, ItemProperties } from "#features/items/types";
 import type { ClassWeaponAttributes, ItemData } from "#types/item";
 
 import { applyEquipment, setEquipment } from "./equipment.ts";
@@ -41,11 +43,7 @@ export const weaponModule: FeatureModule<ItemData> = {
         ...Object.fromEntries(
           [...STANDARD_TOOLS].map(tool => [
             tool,
-            (
-              props: import("#features/items/types").ItemProperties,
-              { args }: { args: import("tree-sitter").SyntaxNode[] },
-              state: import("#features/items/types").ItemEvalState,
-            ) => {
+            (props: ItemProperties, { args }: { args: Parser.SyntaxNode[] }, state: ItemEvalState) => {
               if (args.length < 3 || !args[0]) return;
               const material = materials.get(findFieldAccess(args[0], "ToolMaterial")?.field ?? args[0].text);
               const baselineDamage = getNumberLiteral(args[1]);

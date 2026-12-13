@@ -1,9 +1,11 @@
+import type Parser from "tree-sitter";
+
 import { findFieldAccess } from "#core/java";
 import type { FeatureModule } from "#core/pipeline/module";
 import { ITEM_TAG_DIRECTORIES, loadRawTags } from "#core/tags";
 import { parseArmorMaterials } from "#features/items/parsers/armor";
 import { itemRepairableIds } from "#features/items/parsers/common";
-import type { ItemModuleImpl } from "#features/items/types";
+import type { ItemEvalState, ItemModuleImpl, ItemProperties } from "#features/items/types";
 import type { ItemData } from "#types/item";
 
 import { applyEquipment, setEquipment } from "./equipment.ts";
@@ -82,11 +84,7 @@ export const armorModule: FeatureModule<ItemData> = {
     };
 
     function animalArmor(kind: "wolfArmor" | "horseArmor" | "nautilusArmor") {
-      return (
-        props: import("#features/items/types").ItemProperties,
-        { args }: { args: import("tree-sitter").SyntaxNode[] },
-        state: import("#features/items/types").ItemEvalState,
-      ) => {
+      return (props: ItemProperties, { args }: { args: Parser.SyntaxNode[] }, state: ItemEvalState) => {
         const materialName = findFieldAccess(args[0] ?? null, "ArmorMaterials")?.field ?? args[0]?.text;
         if (!materialName) return;
         const material = armorMaterials.get(materialName);

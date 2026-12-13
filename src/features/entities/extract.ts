@@ -1,5 +1,5 @@
 import { formatCount, printDetail, printWarning } from "#core/log";
-import type { ModuleContext, ModuleImpl } from "#core/pipeline/module";
+import type { FeatureModule, ModuleContext, ModuleImpl } from "#core/pipeline/module";
 import type { TagIdData } from "#features/shared/tag-ids";
 import type { EntityData } from "#types/entity";
 
@@ -14,7 +14,7 @@ import { entityVariantsModule } from "./modules/variants.ts";
 import { parseEntityTypes, resolveEntityDisplayName, resolveEntityInternalName } from "./registry.ts";
 import type { EntityCandidate, EntityRegistryData, EntityRowState } from "./types.ts";
 
-export const entityModules: import("#core/pipeline/module").FeatureModule<EntityData>[] = [
+export const entityModules: FeatureModule<EntityData>[] = [
   entityRegistryModule,
   entityAttributesModule,
   entityFlagsModule,

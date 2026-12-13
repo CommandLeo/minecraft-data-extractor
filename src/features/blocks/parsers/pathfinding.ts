@@ -1,3 +1,5 @@
+import type Parser from "tree-sitter";
+
 import {
   fieldName,
   findMethodDeclaration,
@@ -126,17 +128,14 @@ export function parseDoorOpenByHand(
 }
 
 /** canOpenByHand default from the short BlockSetType constructor's `this(...)` call. */
-function shortBlockSetTypeDefault(tree: import("tree-sitter").Tree): boolean | null {
+function shortBlockSetTypeDefault(tree: Parser.Tree): boolean | null {
   const arg = shortConstructorInvocation(tree)?.childForFieldName("arguments")?.namedChildren[1];
   if (arg?.type === "true") return true;
   if (arg?.type === "false") return false;
   return null;
 }
 
-function findCreation(
-  node: import("tree-sitter").SyntaxNode,
-  typeName: string,
-): import("tree-sitter").SyntaxNode | null {
+function findCreation(node: Parser.SyntaxNode, typeName: string): Parser.SyntaxNode | null {
   const creation = node.descendantsOfType("object_creation_expression").find(candidate => {
     const type = candidate.childForFieldName("type");
     return type !== null && typeBaseName(type) === typeName;

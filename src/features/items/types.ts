@@ -2,7 +2,7 @@ import type Parser from "tree-sitter";
 
 import type { ModuleContext, ModuleImpl } from "#core/pipeline/module";
 import type { ItemIdConstants } from "#features/items/parsers/item-id-constants";
-import type { ItemData } from "#types/item";
+import type { ArmorInfo, FoodValue, ItemData, WeaponInfo } from "#types/item";
 
 export interface ItemRegistryData {
   ids: ItemIdConstants;
@@ -38,13 +38,13 @@ export interface ItemProperties {
   equippable?: { slot: string };
   hidesWaypoint?: boolean;
   loweredMobVisibilityTargets?: string[];
-  food?: import("#types/item").FoodValue;
+  food?: FoodValue;
   compostable?: boolean;
   compostChance?: number;
   compostLevelIncrease?: number;
   cookingFuel?: { burnTime: number };
-  weapon?: import("#types/item").WeaponInfo;
-  armor?: import("#types/item").ArmorInfo;
+  weapon?: WeaponInfo;
+  armor?: ArmorInfo;
 }
 
 export interface ItemEvalState {

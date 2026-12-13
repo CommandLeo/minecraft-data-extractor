@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
+import type Parser from "tree-sitter";
+
 import { parseJavaSource } from "#core/java";
 import { evaluateLight, type LightContext } from "#features/blocks/modules/light";
 import { createConstantResolver } from "#features/blocks/parsers/constants";
@@ -93,9 +95,9 @@ function schema(): StateSchema {
   };
 }
 
-function lightArgs(): Map<string, import("tree-sitter").SyntaxNode> {
+function lightArgs(): Map<string, Parser.SyntaxNode> {
   const tree = parseJavaSource(BLOCKS);
-  const args = new Map<string, import("tree-sitter").SyntaxNode>();
+  const args = new Map<string, Parser.SyntaxNode>();
   for (const field of tree.rootNode.descendantsOfType("field_declaration")) {
     const name = field.namedChildren
       .find(child => child.type === "variable_declarator")

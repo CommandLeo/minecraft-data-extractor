@@ -1,3 +1,5 @@
+import type Parser from "tree-sitter";
+
 import {
   evaluateIntExpression,
   findMethodDeclaration,
@@ -90,6 +92,6 @@ function readDeathXp(tree: ReturnType<typeof parseJavaSource>): NumericSet | nul
   return values.length > 0 ? rangeSet(...(values as [number, ...number[]])) : null;
 }
 
-const xpRewardCache = new WeakMap<import("tree-sitter").Tree, number | null>();
-const animalXpCache = new WeakMap<import("tree-sitter").Tree, boolean>();
-const deathXpCache = new WeakMap<import("tree-sitter").Tree, NumericSet | null>();
+const xpRewardCache = new WeakMap<Parser.Tree, number | null>();
+const animalXpCache = new WeakMap<Parser.Tree, boolean>();
+const deathXpCache = new WeakMap<Parser.Tree, NumericSet | null>();

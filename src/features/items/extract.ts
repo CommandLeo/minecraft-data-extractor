@@ -1,6 +1,6 @@
 import { getVariableDeclarator, parseJavaSource, typeBaseName } from "#core/java";
 import { formatCount, printDetail, printWarning } from "#core/log";
-import type { ModuleContext, ModuleImpl } from "#core/pipeline/module";
+import type { FeatureModule, ModuleContext, ModuleImpl } from "#core/pipeline/module";
 import { colorVariants, weatheringVariants } from "#core/variants";
 import type { DyeColorData } from "#features/shared/dye-colors";
 import type { WeatheringPrefixData } from "#features/shared/weathering-prefixes";
@@ -29,9 +29,9 @@ import { survivalModule } from "./modules/survival.ts";
 import { waypointModule } from "./modules/waypoint.ts";
 import { weaponModule } from "./modules/weapon.ts";
 import { resolveItemDisplayName } from "./parsers/item-id.ts";
-import type { ItemCandidate, ItemModuleImpl, ItemProperties, ItemRegistryData } from "./types.ts";
+import type { ItemCandidate, ItemEvalState, ItemModuleImpl, ItemProperties, ItemRegistryData } from "./types.ts";
 
-export const itemModules: import("#core/pipeline/module").FeatureModule<ItemData>[] = [
+export const itemModules: FeatureModule<ItemData>[] = [
   itemRegistryModule,
   gameDefaultsModule,
   contextIntModule,
@@ -61,7 +61,7 @@ export const itemModules: import("#core/pipeline/module").FeatureModule<ItemData
 
 export function extractItemRows(
   ctx: ModuleContext,
-  impls: Map<string, ModuleImpl<ItemData, import("./types.ts").ItemEvalState>>,
+  impls: Map<string, ModuleImpl<ItemData, ItemEvalState>>,
 ): ItemData[] {
   const source = ctx.source("items");
   if (!source) throw new Error("Items.java was not decompiled");

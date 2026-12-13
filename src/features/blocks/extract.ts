@@ -2,7 +2,7 @@ import type Parser from "tree-sitter";
 
 import { findFieldAccess, getMethodArguments, getVariableDeclarator, parseJavaSource, typeBaseName } from "#core/java";
 import { formatCount, printDetail, printWarning } from "#core/log";
-import type { ModuleContext, ModuleImpl } from "#core/pipeline/module";
+import type { FeatureModule, ModuleContext, ModuleImpl } from "#core/pipeline/module";
 import { colorVariants, weatheringVariants } from "#core/variants";
 import type { DyeColorData } from "#features/shared/dye-colors";
 import type { WeatheringPrefixData } from "#features/shared/weathering-prefixes";
@@ -53,9 +53,9 @@ import {
   findBlockId,
   resolveBlockDisplayName,
 } from "./registry.ts";
-import type { BlockCandidate, BlockModuleImpl, BlockVariant, PropertyDefault } from "./types.ts";
+import type { BlockCandidate, BlockModuleImpl, BlockRowState, BlockVariant, PropertyDefault } from "./types.ts";
 
-export const blockModules: import("#core/pipeline/module").FeatureModule<BlockData>[] = [
+export const blockModules: FeatureModule<BlockData>[] = [
   blockRegistryModule,
   destroyModule,
   movementModule,
@@ -98,7 +98,7 @@ const SUPPORTED_TYPES = new Set(["Block", "ColorCollection", "WeatheringCopperCo
 
 export function extractBlockRows(
   ctx: ModuleContext,
-  impls: Map<string, ModuleImpl<BlockData, import("./types.ts").BlockRowState>>,
+  impls: Map<string, ModuleImpl<BlockData, BlockRowState>>,
 ): BlockData[] {
   const source = ctx.source("blocks");
   if (!source) throw new Error("Blocks.java was not decompiled");

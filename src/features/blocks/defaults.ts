@@ -1,3 +1,5 @@
+import type Parser from "tree-sitter";
+
 import { getNumberLiteral, getVariableDeclarator, parseJavaSource } from "#core/java";
 
 import type { PropertyDefault } from "./types.ts";
@@ -30,7 +32,7 @@ export function parseBlockPropertyDefaults(source: string | undefined): Map<stri
   return defaults;
 }
 
-function parseDefaultValue(node: import("tree-sitter").SyntaxNode): PropertyDefault {
+function parseDefaultValue(node: Parser.SyntaxNode): PropertyDefault {
   const number = getNumberLiteral(node);
   if (number !== null) return { kind: "number", value: number };
   if (node.type === "true" || node.type === "false") {

@@ -1,9 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
+import type Parser from "tree-sitter";
+
 import { getJavaParser } from "#core/java";
 import { parseExperienceClass, parseExperienceDrop } from "#features/blocks/parsers/experience";
 
-function field(source: string): import("tree-sitter").SyntaxNode {
+function field(source: string): Parser.SyntaxNode {
   return getJavaParser().parse(source).rootNode.descendantsOfType("field_declaration")[0]!;
 }
 

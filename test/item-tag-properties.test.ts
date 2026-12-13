@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
+import type Parser from "tree-sitter";
+
 import { getJavaParser, getMethodArguments } from "#core/java";
 import { resolveRepairable } from "#features/items/parsers/common";
 import {
@@ -27,7 +29,7 @@ class SulfurCubeArchetypes {
   }
 }`;
 
-function invocation(source: string): import("tree-sitter").SyntaxNode {
+function invocation(source: string): Parser.SyntaxNode {
   const tree = getJavaParser().parse(source);
   return tree.rootNode.descendantsOfType("method_invocation")[0]!;
 }

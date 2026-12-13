@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
+import type Parser from "tree-sitter";
+
 import {
   evaluateIntExpression,
   evaluateNumberExpression,
@@ -11,7 +13,7 @@ import {
   typeBaseName,
 } from "#core/java";
 
-function firstValue(source: string): import("tree-sitter").SyntaxNode | null {
+function firstValue(source: string): Parser.SyntaxNode | null {
   const tree = getJavaParser().parse(source);
   return (
     tree.rootNode
@@ -21,12 +23,12 @@ function firstValue(source: string): import("tree-sitter").SyntaxNode | null {
   );
 }
 
-function fieldTypes(source: string): import("tree-sitter").SyntaxNode[] {
+function fieldTypes(source: string): Parser.SyntaxNode[] {
   return getJavaParser()
     .parse(source)
     .rootNode.descendantsOfType("field_declaration")
     .map(field => field.childForFieldName("type"))
-    .filter((type): type is import("tree-sitter").SyntaxNode => type !== null);
+    .filter((type): type is Parser.SyntaxNode => type !== null);
 }
 
 describe("java AST helpers", () => {

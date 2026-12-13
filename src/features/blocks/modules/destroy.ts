@@ -2,9 +2,9 @@ import { getNumberLiteral } from "#core/java";
 import type { FeatureModule } from "#core/pipeline/module";
 import { propertyDefault } from "#features/blocks/defaults";
 import type { BlockModuleImpl } from "#features/blocks/types";
-import type { EvaluatedBlockProperties } from "#types/block";
+import type { BlockData, EvaluatedBlockProperties } from "#types/block";
 
-export const destroyModule: FeatureModule<import("#types/block").BlockData> = {
+export const destroyModule: FeatureModule<BlockData> = {
   id: "block.destroy",
   group: "block",
   properties: ["destroyTime", "explosionResistance"],
