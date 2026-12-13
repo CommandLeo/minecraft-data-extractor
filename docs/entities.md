@@ -89,9 +89,9 @@ Living entities only. Values come from `DefaultAttributes` when the entity type 
 
 ### Experience: `entity.experience`
 
-| Field    | Type                         | Rule                                                                                                                                                                                                                                                                                                                                         |
-| -------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `xpDrop` | number / `[[min,max]]` / map | Living non-player entities. Size families read `this.xpReward` from `setSize` (slime/magma: `size`) or `getBaseExperienceReward` baby branches (sulfur: size 1 → `0`, size 2 → `[[1, 2]]`); ender dragon `12000`; animal `getBaseExperienceReward` of `1 + random.nextInt(3)` → `[[1, 3]]`; else the first `this.xpReward = N`; default `0`. |
+| Field    | Type                         | Rule                                                                                                                                                                                                                                                                                                                                                                                             |
+| -------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `xpDrop` | number / `[[min,max]]` / map | Living non-player entities. Size families read `this.xpReward` from `setSize` (slime/magma: `size`) or `getBaseExperienceReward` baby branches (sulfur: size 1 → `0`, size 2 → `[[1, 2]]`); ender dragon reads the awarded `xpCount` in `tickDeath` (`[500, 12000]`); animal `getBaseExperienceReward` of `1 + random.nextInt(3)` → `[[1, 3]]`; else the first `this.xpReward = N`; default `0`. |
 
 ### Variants: `entity.variants`
 
@@ -112,4 +112,4 @@ All baby/size/leader values are condition maps (`baby=false`, `size=2`, `leader=
 - The class hierarchy is built from class-file headers under `net/minecraft/world/entity/`, so interface checks (`Bucketable`, `Shearable`, `PlayerRideable`, …) and method overrides work without decompiling every class.
 - `DefaultAttributes` is preferred over per-class `createAttributes` when both exist.
 - A registration without `.sized(...)` is skipped by the parser and has no row.
-- Hardcoded families: ender dragon XP, the horse random-health family, and the survival-unobtainable item list in [items.md](items.md). New content with the same behavior needs a code update.
+- Hardcoded families: the horse random-health family and the survival-unobtainable item list in [items.md](items.md). New content with the same behavior needs a code update.

@@ -21,7 +21,7 @@ import {
   parseBabyDimensions,
   parseDimensionVariants,
 } from "#features/entities/parsers/dimensions";
-import { hasAnimalXp, parseXpReward } from "#features/entities/parsers/experience";
+import { hasAnimalXp, parseDeathXp, parseXpReward } from "#features/entities/parsers/experience";
 import { hasRandomizedHealth, parseDefaultAttributes, parseMaxHealth } from "#features/entities/parsers/health";
 import { parseSizeFamily } from "#features/entities/parsers/size-families";
 import { parseEntityTypes } from "#features/entities/registry";
@@ -709,6 +709,25 @@ describe("entity xp", () => {
         "class Mob { protected int getBaseExperienceReward(ServerLevel level) { int result = this.xpReward; result += 1 + this.random.nextInt(3); return result; } }",
       ),
     ).toBe(false);
+  });
+
+  test("reads conditional death XP from the awarded variable", () => {
+    expect(
+      parseDeathXp(`
+        class EnderDragon {
+          protected void tickDeath() {
+            int yOffset = 3;
+            int xpCount = 500;
+            if (this.dragonFight != null && !this.dragonFight.hasPreviouslyKilledDragon()) {
+              xpCount = 12000;
+            }
+            if (this.level() instanceof ServerLevel level) {
+              ExperienceOrb.award(level, this.position().add(0, yOffset, 0), Mth.floor(xpCount * 0.08F));
+            }
+          }
+        }
+      `),
+    ).toEqual([500, 12000]);
   });
 });
 

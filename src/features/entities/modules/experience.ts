@@ -1,6 +1,6 @@
 import { rangeSet } from "#core/number-set";
 import type { FeatureModule } from "#core/pipeline/module";
-import { hasAnimalXp, parseXpReward } from "#features/entities/parsers/experience";
+import { hasAnimalXp, parseDeathXp, parseXpReward } from "#features/entities/parsers/experience";
 import { createSizeFamilyResolver } from "#features/entities/parsers/size-families";
 import type { EntityModuleImpl, EntityRegistryData } from "#features/entities/types";
 import { createEntitySource } from "#features/shared/entity-classes";
@@ -32,11 +32,6 @@ export const entityExperienceModule: FeatureModule<EntityData> = {
           return;
         }
 
-        if (candidate.id === "ender_dragon") {
-          row.xpDrop = 12000;
-          return;
-        }
-
         for (let current: string | null = internal; current; current = hierarchy.superClass(current)) {
           const source = sourceOf(current);
           if (source && hasAnimalXp(source)) {
@@ -50,6 +45,11 @@ export const entityExperienceModule: FeatureModule<EntityData> = {
           const value = source ? parseXpReward(source) : null;
           if (value !== null) {
             row.xpDrop = value;
+            return;
+          }
+          const deathValue = source ? parseDeathXp(source) : null;
+          if (deathValue !== null) {
+            row.xpDrop = deathValue;
             return;
           }
         }
