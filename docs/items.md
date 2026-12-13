@@ -199,6 +199,8 @@ Recipe types and result/ingredient shapes are read from `data/minecraft/recipe(s
 | -------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `survivalObtainable` | boolean | `false` for the maintained unobtainable id list, any id containing `infested`, and any spawn egg. Everything else is `true`. |
 
+The list holds `air`, the technical blocks and the blocks with no survival source, such as `player_head` (a head needs a player profile) and `petrified_oak_slab` (it never generates and cannot be crafted). Both can be placed if cheated in; the field is about obtaining, not placing. Suspicious sand and gravel stay obtainable: a falling block entity despawns and drops the block item. The list changes only when a snapshot adds or removes an unobtainable item.
+
 ## Compost and cooking fuel
 
 There are two source eras:

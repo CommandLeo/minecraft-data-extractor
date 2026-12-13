@@ -3,6 +3,7 @@
  * Maintained manually based on Minecraft survival availability rules.
  */
 const BASE_UNOBTAINABLE_ITEMS = new Set<string>([
+  "air",
   "bedrock",
   "budding_amethyst",
   "petrified_oak_slab",
