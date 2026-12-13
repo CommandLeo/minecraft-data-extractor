@@ -54,6 +54,9 @@ Some values depend on data that is not in the block state or entity variant sche
 - Shulker boxes: `open=false` / `open=true`. Closed boxes have a full shape and full collision; open boxes have a lid shape and do not suffocate or conduct.
 - Zombie family: `leader=false` / `leader=true` on `maxHealth`. A leader zombie spawns with a 2x-5x max-health multiplier.
 - Leashable sulfur cubes: `hasBodyItem=false` / `hasBodyItem=true`.
+- Salmon: `variant=small` / `variant=medium` / `variant=large` on `width`, `height` and `eyeHeight`.
+- Pufferfish: `puffState=0` / `puffState=1` / `puffState=2` on `width`, `height` and `eyeHeight`.
+- Cube mobs: `size=1/2/4` or `size=1/2` on dimensions, health, armor, attack damage and XP.
 
 ## Variant rows
 

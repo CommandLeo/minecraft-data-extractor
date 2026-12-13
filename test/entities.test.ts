@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, test } from "bun:test";
 
 import { configureLog } from "#core/log";
+import { rangeSet } from "#core/number-set";
 import type { ModuleContext, ModuleImpl } from "#core/pipeline/module";
 import { extractEntityRows } from "#features/entities/extract";
 import { ridesInBoats } from "#features/entities/modules/traits";
-import { leaderHealthRange } from "#features/entities/modules/variants";
+import { leaderHealthRange, variantValueMap } from "#features/entities/modules/variants";
 import { parseAttributeDefaults, parseAttributeFactory } from "#features/entities/parsers/attributes";
 import {
   alwaysReturnsFalse,
@@ -15,9 +16,14 @@ import {
   parseLeashable,
   returnsTrue,
 } from "#features/entities/parsers/behavior";
-import { defaultBabyDimensions, parseBabyDimensions } from "#features/entities/parsers/dimensions";
+import {
+  defaultBabyDimensions,
+  parseBabyDimensions,
+  parseDimensionVariants,
+} from "#features/entities/parsers/dimensions";
 import { hasAnimalXp, parseXpReward } from "#features/entities/parsers/experience";
 import { hasRandomizedHealth, parseDefaultAttributes, parseMaxHealth } from "#features/entities/parsers/health";
+import { parseSizeFamily } from "#features/entities/parsers/size-families";
 import { parseEntityTypes } from "#features/entities/registry";
 import type { EntityRowState } from "#features/entities/types";
 import type { EntityData } from "#types/entity";
@@ -229,6 +235,292 @@ describe("baby dimensions", () => {
 
   test("falls back to the default age scale", () => {
     expect(defaultBabyDimensions(base)).toEqual({ width: 0.3, height: 0.975, eyeHeight: 0.87 });
+  });
+});
+
+describe("scaled entity variants", () => {
+  test("reads an enum-backed dimension scale", () => {
+    const variant = parseDimensionVariants(`
+      class Salmon {
+        protected EntityDimensions getDefaultDimensions(final Pose pose) {
+          return super.getDefaultDimensions(pose).scale(this.getSalmonScale());
+        }
+        public float getSalmonScale() {
+          return this.getVariant().boundingBoxScale;
+        }
+        public Variant getVariant() {
+          return Variant.byId((Integer)this.entityData.get(DATA_TYPE));
+        }
+        public enum Variant implements StringRepresentable {
+          SMALL("small", 0, 0.5F),
+          MEDIUM("medium", 1, 1.0F),
+          LARGE("large", 2, 1.5F);
+          private final float boundingBoxScale;
+          Variant(final String name, final int id, final float boundingBoxScale) {
+            this.boundingBoxScale = boundingBoxScale;
+          }
+        }
+      }
+    `);
+
+    expect(variant).toEqual({
+      condition: "variant",
+      values: [
+        { key: "small", scale: 0.5 },
+        { key: "medium", scale: 1 },
+        { key: "large", scale: 1.5 },
+      ],
+    });
+    expect(variantValueMap(variant!, 0.7)).toEqual({
+      "variant=small": 0.35,
+      "variant=medium": 0.7,
+      "variant=large": 1.05,
+    });
+  });
+
+  test("reads a switch-backed dimension scale", () => {
+    const variant = parseDimensionVariants(`
+      class Pufferfish {
+        public EntityDimensions getDefaultDimensions(final Pose pose) {
+          return super.getDefaultDimensions(pose).scale(getScale(this.getPuffState()));
+        }
+        public int getPuffState() {
+          return (Integer)this.entityData.get(PUFF_STATE);
+        }
+        private static float getScale(final int state) {
+          return switch (state) {
+            case 0 -> 0.5F;
+            case 1 -> 0.7F;
+            default -> 1.0F;
+          };
+        }
+        void tick() {
+          this.setPuffState(0);
+          this.setPuffState(1);
+          this.setPuffState(2);
+        }
+      }
+    `);
+
+    expect(variant).toEqual({
+      condition: "puffState",
+      values: [
+        { key: "0", scale: 0.5 },
+        { key: "1", scale: 0.7 },
+        { key: "2", scale: 1 },
+      ],
+    });
+    expect(variantValueMap(variant!, 0.7)).toEqual({
+      "puffState=0": 0.35,
+      "puffState=1": 0.49,
+      "puffState=2": 0.7,
+    });
+  });
+
+  test("ignores pose and age scaling", () => {
+    expect(
+      parseDimensionVariants(`
+        class Sniffer {
+          public EntityDimensions getDefaultDimensions(final Pose pose) {
+            return this.getState() == Sniffer.State.DIGGING
+              ? DIGGING_DIMENSIONS.scale(this.getAgeScale())
+              : super.getDefaultDimensions(pose);
+          }
+        }
+      `),
+    ).toBeNull();
+    expect(
+      parseDimensionVariants(`
+        class Goat {
+          public EntityDimensions getDefaultDimensions(final Pose pose) {
+            EntityDimensions dimensions = super.getDefaultDimensions(pose);
+            return pose == Pose.LONG_JUMPING ? dimensions.scale(0.7F) : dimensions;
+          }
+        }
+      `),
+    ).toBeNull();
+  });
+});
+
+describe("source size families", () => {
+  const sources = new Map([
+    [
+      "AbstractCubeMob",
+      `
+        class AbstractCubeMob extends AgeableMob {
+          public EntityDimensions getDefaultDimensions(final Pose pose) {
+            return this.getType().getDimensions().scale(this.getSize());
+          }
+          public void setSize(final int size, final boolean updateHealth) {
+            this.entityData.set(ID_SIZE, size);
+          }
+          protected void setCubeMobHealth(final int actualSize) {
+            this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(actualSize * actualSize);
+          }
+          protected void setSpawnSize(final ServerLevelAccessor level, final DifficultyInstance difficulty) {
+            RandomSource random = level.getRandom();
+            int sizeScale = random.nextInt(3);
+            if (sizeScale < 2 && random.nextFloat() < 0.5F * difficulty.getSpecialMultiplier()) {
+              sizeScale++;
+            }
+            int size = 1 << sizeScale;
+            this.setSize(size, true);
+          }
+        }
+      `,
+    ],
+    [
+      "Slime",
+      `
+        class Slime extends AbstractCubeMob {
+          public void setSize(final int size, final boolean updateHealth) {
+            super.setSize(size, updateHealth);
+            int actualSize = (Integer)this.entityData.get(ID_SIZE);
+            this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(actualSize);
+            this.xpReward = actualSize;
+          }
+          public boolean canBeABaby() {
+            return false;
+          }
+        }
+      `,
+    ],
+    [
+      "MagmaCube",
+      `
+        class MagmaCube extends AbstractCubeMob {
+          public void setSize(final int size, final boolean updateHealth) {
+            super.setSize(size, updateHealth);
+            int actualSize = (Integer)this.entityData.get(ID_SIZE);
+            this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(actualSize);
+            this.getAttribute(Attributes.ARMOR).setBaseValue(size * 3);
+            this.xpReward = actualSize;
+          }
+        }
+      `,
+    ],
+    [
+      "SulfurCube",
+      `
+        class SulfurCube extends AbstractCubeMob {
+          protected int getBaseExperienceReward(final ServerLevel level) {
+            return this.isBaby() ? 0 : 1 + this.random.nextInt(2);
+          }
+          protected void setSpawnSize(final ServerLevelAccessor level, final DifficultyInstance difficulty) {
+            if (this.isBaby()) {
+              this.setSize(1, true);
+            } else {
+              this.setSize(2, true);
+            }
+          }
+          public void setSize(final int size, final boolean updateHealth) {
+            super.setSize(size, updateHealth);
+            if (updateHealth && size == 1 && !this.isBaby()) {
+              this.setBaby(true);
+            }
+          }
+          protected void setCubeMobHealth(final int actualSize) {
+            this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(4 * actualSize);
+          }
+        }
+      `,
+    ],
+  ]);
+
+  const methods: Record<string, string[]> = {
+    AbstractCubeMob: ["getDefaultDimensions", "setSize", "setCubeMobHealth", "setSpawnSize"],
+    Slime: ["setSize", "canBeABaby"],
+    MagmaCube: ["setSize"],
+    SulfurCube: ["getBaseExperienceReward", "setSpawnSize", "setSize", "setCubeMobHealth"],
+  };
+  const hierarchy = {
+    superClass: (name: string) =>
+      name === "AbstractCubeMob" ? "AgeableMob" : name === "AgeableMob" ? null : "AbstractCubeMob",
+    methodNames: (name: string) => new Set(methods[name] ?? []),
+  };
+  const sourceOf = (name: string) => sources.get(name);
+
+  test("derives slime sizes, health and XP from the class chain", () => {
+    expect(parseSizeFamily("Slime", hierarchy, sourceOf)).toEqual({
+      sizes: [1, 2, 4],
+      health: [1, 4, 16],
+      armor: null,
+      attackDamage: [1, 2, 4],
+      xp: [1, 2, 4],
+    });
+  });
+
+  test("derives magma cube armor from setSize", () => {
+    expect(parseSizeFamily("MagmaCube", hierarchy, sourceOf)).toEqual({
+      sizes: [1, 2, 4],
+      health: [1, 4, 16],
+      armor: [3, 6, 12],
+      attackDamage: [1, 2, 4],
+      xp: [1, 2, 4],
+    });
+  });
+
+  test("derives sulfur sizes, baby XP and overridden health", () => {
+    expect(parseSizeFamily("SulfurCube", hierarchy, sourceOf)).toEqual({
+      sizes: [1, 2],
+      health: [4, 8],
+      armor: null,
+      attackDamage: null,
+      xp: [0, rangeSet([1, 2])],
+    });
+  });
+
+  test("ignores entities without a size-scaled dimension override", () => {
+    expect(
+      parseSizeFamily("Zombie", hierarchy, name => (name === "Zombie" ? "class Zombie {}" : undefined)),
+    ).toBeNull();
+  });
+
+  test("finds max health when another attribute is set first", () => {
+    const source = `
+      class TestCube {
+        public EntityDimensions getDefaultDimensions(final Pose pose) {
+          return this.getType().getDimensions().scale(this.getSize());
+        }
+        protected void setSpawnSize(final ServerLevelAccessor level, final DifficultyInstance difficulty) {
+          this.setSize(2, true);
+        }
+        protected void setCubeMobHealth(final int actualSize) {
+          this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.2F);
+          this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(actualSize * actualSize);
+        }
+      }
+    `;
+    const single = {
+      superClass: () => null,
+      methodNames: () => new Set(["getDefaultDimensions", "setSpawnSize", "setCubeMobHealth"]),
+    };
+    expect(parseSizeFamily("TestCube", single, () => source)).toMatchObject({ sizes: [2], health: [4] });
+  });
+
+  test("reads negated baby conditions in spawn sizes", () => {
+    const source = `
+      class TestCube {
+        public EntityDimensions getDefaultDimensions(final Pose pose) {
+          return this.getType().getDimensions().scale(this.getSize());
+        }
+        protected void setSpawnSize(final ServerLevelAccessor level, final DifficultyInstance difficulty) {
+          if (!this.isBaby()) {
+            this.setSize(2, true);
+          } else {
+            this.setSize(1, true);
+          }
+        }
+        protected int getBaseExperienceReward(final ServerLevel level) {
+          return this.isBaby() ? 0 : 5;
+        }
+      }
+    `;
+    const single = {
+      superClass: () => null,
+      methodNames: () => new Set(["getDefaultDimensions", "setSpawnSize", "getBaseExperienceReward"]),
+    };
+    expect(parseSizeFamily("TestCube", single, () => source)).toMatchObject({ sizes: [1, 2], xp: [0, 5] });
   });
 });
 

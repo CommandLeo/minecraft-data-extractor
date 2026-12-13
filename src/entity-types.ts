@@ -15,8 +15,8 @@ export interface EntityData {
   height?: ConditionalValue<number>;
   eyeHeight?: ConditionalValue<number>;
   maxHealth?: HealthValue | null;
-  baseArmor?: number | null;
-  baseAttackDamage?: number | null;
+  baseArmor?: ConditionalValue<number> | null;
+  baseAttackDamage?: ConditionalValue<number> | null;
   baseAttackKnockback?: number | null;
   stepHeight?: number | null;
   undead?: boolean;

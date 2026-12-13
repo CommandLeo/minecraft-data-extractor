@@ -38,11 +38,13 @@ export const ENTITY_PROPERTIES = {
     nullable: true,
     name: "Base armor",
     kind: "number",
+    conditional: true,
   },
   baseAttackDamage: {
     nullable: true,
     name: "Base attack damage",
     kind: "number",
+    conditional: true,
   },
   baseAttackKnockback: {
     nullable: true,

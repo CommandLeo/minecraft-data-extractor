@@ -1,16 +1,12 @@
 import { rangeSet } from "#core/number-set";
 import type { FeatureModule } from "#core/pipeline/module";
 import { hasAnimalXp, parseXpReward } from "#features/entities/parsers/experience";
+import { createSizeFamilyResolver } from "#features/entities/parsers/size-families";
 import type { EntityModuleImpl, EntityRegistryData } from "#features/entities/types";
 import { createEntitySource } from "#features/shared/entity-classes";
 import type { EntityData, XpDropValue } from "#types/entity";
 
 const LIVING_ENTITY = "net/minecraft/world/entity/LivingEntity";
-const SIZE_XP: Record<string, { sizes: number[]; xp: (size: number) => XpDropValue }> = {
-  slime: { sizes: [1, 2, 4], xp: size => size },
-  magma_cube: { sizes: [1, 2, 4], xp: size => size },
-  sulfur_cube: { sizes: [1, 2], xp: size => (size === 1 ? 0 : rangeSet([1, 2])) },
-};
 
 export const entityExperienceModule: FeatureModule<EntityData> = {
   id: "entity.experience",
@@ -20,6 +16,7 @@ export const entityExperienceModule: FeatureModule<EntityData> = {
   create(ctx) {
     const { hierarchy } = ctx.data<EntityRegistryData>("entity.registry");
     const sourceOf = createEntitySource(ctx);
+    const sizeFamily = createSizeFamilyResolver(hierarchy, sourceOf);
 
     const impl: EntityModuleImpl = {
       apply(row, _ctx, { candidate }) {
@@ -27,10 +24,10 @@ export const entityExperienceModule: FeatureModule<EntityData> = {
         if (!internal || !hierarchy.extendsClass(internal, LIVING_ENTITY)) return;
         if (candidate.id === "player") return;
 
-        const family = SIZE_XP[candidate.id];
-        if (family) {
+        const family = sizeFamily(internal);
+        if (family?.xp) {
           const values: { [condition: string]: XpDropValue } = {};
-          for (const size of family.sizes) values[`size=${size}`] = family.xp(size);
+          for (const [index, size] of family.sizes.entries()) values[`size=${size}`] = family.xp[index]!;
           row.xpDrop = values;
           return;
         }
