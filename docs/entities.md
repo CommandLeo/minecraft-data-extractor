@@ -73,9 +73,9 @@ Living entities only. Values come from `DefaultAttributes` when the entity type 
 
 ### Max health: `entity.health`
 
-| Field       | Type                   | Rule                                                                                                                                                                             |
-| ----------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `maxHealth` | number / `[[min,max]]` | Living entities only. Horse family (`hasRandomizedHealth`) → `[[15, 30]]`. Otherwise the `MAX_HEALTH` value resolved from `DefaultAttributes`/`createAttributes`; fallback `20`. |
+| Field       | Type                   | Rule                                                                                                                                                                                                                          |
+| ----------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `maxHealth` | number / `[[min,max]]` | Living entities only. Horse family reads the `generateMaxHealth` expression and its `applyAsInt` bounds → `[[15, 30]]`. Otherwise the `MAX_HEALTH` value resolved from `DefaultAttributes`/`createAttributes`; fallback `20`. |
 
 ### Traits: `entity.traits`
 
@@ -112,4 +112,4 @@ All baby/size/leader values are condition maps (`baby=false`, `size=2`, `leader=
 - The class hierarchy is built from class-file headers under `net/minecraft/world/entity/`, so interface checks (`Bucketable`, `Shearable`, `PlayerRideable`, …) and method overrides work without decompiling every class.
 - `DefaultAttributes` is preferred over per-class `createAttributes` when both exist.
 - A registration without `.sized(...)` is skipped by the parser and has no row.
-- Hardcoded families: the horse random-health family and the survival-unobtainable item list in [items.md](items.md). New content with the same behavior needs a code update.
+- Hardcoded families: the survival-unobtainable item list in [items.md](items.md). New content with the same behavior needs a code update.

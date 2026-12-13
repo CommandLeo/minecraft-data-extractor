@@ -1,6 +1,15 @@
 import type Parser from "tree-sitter";
 
-import { findMethodDeclaration, getMethodArguments, getNumberLiteral, parseJavaSource } from "#core/java";
+import {
+  applyBinaryOperator,
+  findMethodDeclaration,
+  getBinaryOperands,
+  getMethodArguments,
+  getNumberLiteral,
+  parseJavaSource,
+  unwrapExpression,
+} from "#core/java";
+import type { NumberRange } from "#types/value";
 
 interface DefaultAttributesEntry {
   className: string;
@@ -78,15 +87,58 @@ function isMaxHealth(node: Parser.SyntaxNode): boolean {
   );
 }
 
-/** True when a class randomizes max health on spawn, as the horse family does. */
+/** True when a class randomizes max health on spawn with `generateMaxHealth(random::nextInt)`. */
 export function hasRandomizedHealth(source: string): boolean {
   const tree = parseJavaSource(source);
-  for (const method of tree.rootNode.descendantsOfType("method_declaration")) {
-    if (method.childForFieldName("name")?.text !== "randomizeAttributes") continue;
+  const cached = randomizedHealthCache.get(tree);
+  if (cached !== undefined) return cached;
+
+  const result = tree.rootNode.descendantsOfType("method_declaration").some(method => {
+    if (method.childForFieldName("name")?.text !== "randomizeAttributes") return false;
     const body = method.childForFieldName("body");
-    if (!body) continue;
-    if (!body.text.includes("generateMaxHealth")) continue;
-    if (body.descendantsOfType("field_access").some(isMaxHealth)) return true;
-  }
-  return false;
+    if (!body) return false;
+    const call = body
+      .descendantsOfType("method_invocation")
+      .find(candidate => candidate.childForFieldName("name")?.text === "generateMaxHealth");
+    const provider = call ? getMethodArguments(call)[0] : null;
+    if (provider?.type !== "method_reference" || !provider.text.endsWith("::nextInt")) return false;
+    return body.descendantsOfType("field_access").some(isMaxHealth);
+  });
+
+  randomizedHealthCache.set(tree, result);
+  return result;
 }
+
+/** Reads the range produced by `generateMaxHealth(random::nextInt)` from its expression. */
+export function parseGeneratedHealthRange(source: string): NumberRange | null {
+  const tree = parseJavaSource(source);
+  const expression = findMethodDeclaration(tree, "generateMaxHealth")
+    ?.childForFieldName("body")
+    ?.descendantsOfType("return_statement")[0]?.namedChildren[0];
+  if (!expression) return null;
+
+  const min = evaluateGeneratedHealth(expression, false);
+  const max = evaluateGeneratedHealth(expression, true);
+  return min !== null && max !== null && min <= max ? [min, max] : null;
+}
+
+/** Bounds of an `IntUnaryOperator` call: 0 at the minimum, bound - 1 at the maximum. */
+function evaluateGeneratedHealth(node: Parser.SyntaxNode, maximum: boolean): number | null {
+  const expression = unwrapExpression(node);
+  const literal = getNumberLiteral(expression);
+  if (literal !== null) return literal;
+
+  if (expression.type === "method_invocation" && expression.childForFieldName("name")?.text === "applyAsInt") {
+    const bound = getNumberLiteral(getMethodArguments(expression)[0]);
+    if (bound === null || bound <= 0) return null;
+    return maximum ? bound - 1 : 0;
+  }
+
+  const binary = getBinaryOperands(expression);
+  if (!binary) return null;
+  const left = evaluateGeneratedHealth(binary.left, maximum);
+  const right = evaluateGeneratedHealth(binary.right, maximum);
+  return left === null || right === null ? null : applyBinaryOperator(binary.operator, left, right);
+}
+
+const randomizedHealthCache = new WeakMap<Parser.Tree, boolean>();

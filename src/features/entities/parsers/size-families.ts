@@ -2,6 +2,7 @@ import type Parser from "tree-sitter";
 
 import type { ClassHierarchy } from "#core/classfile";
 import {
+  applyBinaryOperator,
   evaluateIntExpression,
   findFieldAccess,
   findMethodDeclaration,
@@ -296,7 +297,7 @@ function possibleValues(
     const values: number[] = [];
     for (const a of leftValues) {
       for (const b of rightValues) {
-        const result = applyBinary(operator, a, b);
+        const result = applyBinaryOperator(operator, a, b);
         if (result !== null) values.push(result);
       }
     }
@@ -304,33 +305,4 @@ function possibleValues(
   }
 
   return [];
-}
-
-function applyBinary(operator: string, left: number, right: number): number | null {
-  switch (operator) {
-    case "+":
-      return left + right;
-    case "-":
-      return left - right;
-    case "*":
-      return left * right;
-    case "/":
-      return right === 0 ? null : Math.trunc(left / right);
-    case "%":
-      return right === 0 ? null : left % right;
-    case "<<":
-      return left << right;
-    case ">>":
-      return left >> right;
-    case ">>>":
-      return left >>> right;
-    case "&":
-      return left & right;
-    case "|":
-      return left | right;
-    case "^":
-      return left ^ right;
-    default:
-      return null;
-  }
 }

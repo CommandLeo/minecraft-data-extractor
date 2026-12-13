@@ -72,33 +72,38 @@ export function evaluateIntExpression(
       const left = evaluateIntExpression(node.childForFieldName("left"), variables);
       const right = evaluateIntExpression(node.childForFieldName("right"), variables);
       if (left === null || right === null) return null;
-      switch (node.child(1)?.text) {
-        case "*":
-          return left * right;
-        case "/":
-          return Math.trunc(left / right);
-        case "%":
-          return left % right;
-        case "+":
-          return left + right;
-        case "-":
-          return left - right;
-        case "<<":
-          return left << right;
-        case ">>":
-          return left >> right;
-        case ">>>":
-          return left >>> right;
-        case "&":
-          return left & right;
-        case "|":
-          return left | right;
-        case "^":
-          return left ^ right;
-        default:
-          return null;
-      }
+      return applyBinaryOperator(node.child(1)?.text ?? "", left, right);
     }
+    default:
+      return null;
+  }
+}
+
+/** Applies a Java integer binary operator; null for an unknown operator or division by zero. */
+export function applyBinaryOperator(operator: string, left: number, right: number): number | null {
+  switch (operator) {
+    case "*":
+      return left * right;
+    case "/":
+      return right === 0 ? null : Math.trunc(left / right);
+    case "%":
+      return right === 0 ? null : left % right;
+    case "+":
+      return left + right;
+    case "-":
+      return left - right;
+    case "<<":
+      return left << right;
+    case ">>":
+      return left >> right;
+    case ">>>":
+      return left >>> right;
+    case "&":
+      return left & right;
+    case "|":
+      return left | right;
+    case "^":
+      return left ^ right;
     default:
       return null;
   }

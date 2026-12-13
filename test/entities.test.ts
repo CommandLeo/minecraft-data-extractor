@@ -22,7 +22,12 @@ import {
   parseDimensionVariants,
 } from "#features/entities/parsers/dimensions";
 import { hasAnimalXp, parseDeathXp, parseXpReward } from "#features/entities/parsers/experience";
-import { hasRandomizedHealth, parseDefaultAttributes, parseMaxHealth } from "#features/entities/parsers/health";
+import {
+  hasRandomizedHealth,
+  parseDefaultAttributes,
+  parseGeneratedHealthRange,
+  parseMaxHealth,
+} from "#features/entities/parsers/health";
 import { parseSizeFamily } from "#features/entities/parsers/size-families";
 import { parseEntityTypes } from "#features/entities/registry";
 import type { EntityRowState } from "#features/entities/types";
@@ -185,6 +190,27 @@ describe("entity health", () => {
         }
       `),
     ).toBe(false);
+    expect(
+      hasRandomizedHealth(`
+        public class Horse {
+          protected void randomizeAttributes(RandomSource random) {
+            this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(generateMaxHealth(i -> i - 1));
+          }
+        }
+      `),
+    ).toBe(false);
+  });
+
+  test("reads the randomized horse health range from generateMaxHealth", () => {
+    expect(
+      parseGeneratedHealthRange(`
+        public abstract class AbstractHorse {
+          protected static float generateMaxHealth(final IntUnaryOperator integerByBoundProvider) {
+            return 15.0F + integerByBoundProvider.applyAsInt(8) + integerByBoundProvider.applyAsInt(9);
+          }
+        }
+      `),
+    ).toEqual([15, 30]);
   });
 
   test("scales the leader zombie bonus from the base health", () => {
