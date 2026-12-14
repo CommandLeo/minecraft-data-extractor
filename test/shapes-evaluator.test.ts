@@ -238,6 +238,8 @@ describe("shape evaluator initializers", () => {
           interfaces: [],
           methodNames: new Set(["getShape"]),
           fields: [],
+          blockFieldRefs: [],
+          blockTagRefs: [],
         },
       },
     );

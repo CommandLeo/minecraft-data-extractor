@@ -205,6 +205,14 @@ export const BLOCK_PROPERTIES = {
     name: "Exists as item",
     kind: "boolean",
   },
+  generatesNaturally: {
+    name: "Generates naturally",
+    kind: "boolean",
+  },
+  generatesInStructures: {
+    name: "Generates in structures",
+    kind: "boolean",
+  },
   soundType: {
     name: "Sound type",
     kind: "string",

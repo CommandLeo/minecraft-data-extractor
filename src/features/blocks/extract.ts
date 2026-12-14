@@ -21,6 +21,7 @@ import { destroyModule } from "./modules/destroy.ts";
 import { experienceModule } from "./modules/experience.ts";
 import { fireModule } from "./modules/fire.ts";
 import { fluidFlowModule } from "./modules/fluid-flow.ts";
+import { structureGenerationModule, naturalGenerationModule } from "./modules/generation.ts";
 import { grassModule } from "./modules/grass.ts";
 import { hopperItemPickupModule } from "./modules/hopper-item-pickup.ts";
 import { instrumentModule } from "./modules/instrument.ts";
@@ -91,6 +92,8 @@ export const blockModules: FeatureModule<BlockData>[] = [
   placementConditionsModule,
   blockItemPresenceModule,
   blockLootTableModule,
+  structureGenerationModule,
+  naturalGenerationModule,
   experienceModule,
 ];
 

@@ -88,6 +88,8 @@ export interface BlockData {
   hasLootTable?: boolean;
   requiresSilkTouch?: boolean;
   existsAsItem?: boolean;
+  generatesNaturally?: boolean;
+  generatesInStructures?: boolean;
   soundType?: ConditionalValue<string>;
   mapColor?: MapColorValue;
   instrument?: string;

@@ -1,13 +1,11 @@
 import type { FeatureModule } from "#core/pipeline/module";
-import { invertTags, loadRawTags } from "#core/tags";
+import { BLOCK_TAG_DIRECTORIES, invertTags, loadRawTags } from "#core/tags";
 
 export interface BlockTagData {
   blockTagsMap: Map<string, string[]>;
   toolMap: Map<string, { tool?: string; tier?: string }>;
   tagIds: Set<string>;
 }
-
-const BLOCK_TAG_DIRECTORIES = ["data/minecraft/tags/block/", "data/minecraft/tags/blocks/"];
 
 export const blockTagModule: FeatureModule<any> = {
   id: "shared.block-tags",

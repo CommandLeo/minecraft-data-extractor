@@ -64,6 +64,8 @@ function classSources(classes: Record<string, string>): ClassSources {
         interfaces: [],
         methodNames: new Set([...source.matchAll(/\b(?:boolean|void|int|double)\s+(\w+)\s*\(/g)].map(m => m[1]!)),
         fields,
+        blockFieldRefs: [],
+        blockTagRefs: [],
       };
     },
   };
@@ -631,6 +633,8 @@ describe("placement conditions", () => {
               interfaces: [],
               methodNames: new Set(),
               fields: [],
+              blockFieldRefs: [],
+              blockTagRefs: [],
             }
           : null;
       },

@@ -1,6 +1,7 @@
 import type { Jar } from "#core/zip";
 
 export const ITEM_TAG_DIRECTORIES = ["data/minecraft/tags/item/", "data/minecraft/tags/items/"];
+export const BLOCK_TAG_DIRECTORIES = ["data/minecraft/tags/block/", "data/minecraft/tags/blocks/"];
 
 export function normalizeId(id: string): string {
   return id.startsWith("minecraft:") ? id : `minecraft:${id}`;

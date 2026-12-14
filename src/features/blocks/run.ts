@@ -10,8 +10,10 @@ import { blockTagModule } from "#features/shared/block-tags";
 import { collisionShapesClassModule } from "#features/shared/collision-shapes";
 import { dyeColorModule } from "#features/shared/dye-colors";
 import { mapColorPaletteModule } from "#features/shared/map-colors";
+import { structuresModule } from "#features/shared/structures";
 import { tagIdModule } from "#features/shared/tag-ids";
 import { weatheringPrefixModule } from "#features/shared/weathering-prefixes";
+import { worldgenModule } from "#features/shared/worldgen";
 import type { BlockData, BlockExtractResult } from "#types/block";
 import type { ExtractOptions } from "#types/extract";
 
@@ -21,6 +23,8 @@ export const blockRunModules = [
   weatheringPrefixModule,
   blockTagModule,
   blockLootTablesModule,
+  structuresModule,
+  worldgenModule,
   tagIdModule,
   mapColorPaletteModule,
   ...blockModules,

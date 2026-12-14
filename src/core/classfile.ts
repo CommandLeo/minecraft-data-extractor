@@ -12,11 +12,15 @@ export interface JavaClassHeader {
   interfaces: string[];
   methodNames: Set<string>;
   fields: JavaField[];
+  /** `Blocks.X` field references, in constant-pool order; empty when the class reads no block constant. */
+  blockFieldRefs: string[];
+  /** `BlockTags.X` field references: tags the class reads, empty when it reads none. */
+  blockTagRefs: string[];
   /** UTF-8 constant-pool entries; used as a cheap fingerprint for class bodies. */
   strings?: Set<string>;
 }
 
-type ConstantPoolEntry = null | { tag: number; str?: string; nameIndex?: number };
+type ConstantPoolEntry = null | { tag: number; str?: string; nameIndex?: number; first?: number; second?: number };
 
 /** Sequential reader for the class-file structures we need. */
 class ClassFileReader {
@@ -77,7 +81,15 @@ function parseJavaClassHeader(buf: Buffer): JavaClassHeader {
   const fields = readFields(reader, constantPool);
   const methodNames = readMethodNames(reader, constantPool);
   const strings = new Set(constantPool.flatMap(entry => (entry?.tag === 1 && entry.str ? [entry.str] : [])));
-  return { thisClass, superClass, interfaces, methodNames, fields, strings };
+  return {
+    thisClass,
+    superClass,
+    interfaces,
+    methodNames,
+    fields,
+    ...fieldRefs(constantPool),
+    strings,
+  };
 }
 
 function readFields(reader: ClassFileReader, entries: ConstantPoolEntry[]): JavaField[] {
@@ -152,10 +164,13 @@ function readConstantPool(reader: ClassFileReader): ConstantPoolEntry[] {
       case 9: // Fieldref
       case 10: // Methodref
       case 11: // InterfaceMethodref
-      case 12: // NameAndType
-        reader.skip(4);
-        entries.push({ tag });
+      case 12: {
+        // NameAndType
+        const first = reader.u2();
+        const second = reader.u2();
+        entries.push({ tag, first, second });
         break;
+      }
       case 15: // MethodHandle
         reader.skip(3);
         entries.push({ tag });
@@ -177,6 +192,25 @@ function readConstantPool(reader: ClassFileReader): ConstantPoolEntry[] {
   }
 
   return entries;
+}
+
+const BLOCKS_CLASS = "net/minecraft/world/level/block/Blocks";
+const BLOCK_TAGS_CLASS = "net/minecraft/tags/BlockTags";
+
+/** `Blocks` and `BlockTags` field names the class file reads, without decompiling it. */
+function fieldRefs(entries: ConstantPoolEntry[]): { blockFieldRefs: string[]; blockTagRefs: string[] } {
+  const blockFieldRefs: string[] = [];
+  const blockTagRefs: string[] = [];
+  for (const entry of entries) {
+    if (entry?.tag !== 9 || entry.first === undefined || entry.second === undefined) continue;
+    const owner = classNameAt(entries, entry.first);
+    const names = owner === BLOCKS_CLASS ? blockFieldRefs : owner === BLOCK_TAGS_CLASS ? blockTagRefs : null;
+    if (!names) continue;
+    const nameAndType = entries[entry.second];
+    const name = nameAndType?.tag === 12 ? entries[nameAndType.first ?? 0]?.str : undefined;
+    if (name) names.push(name);
+  }
+  return { blockFieldRefs, blockTagRefs };
 }
 
 function classNameAt(entries: ConstantPoolEntry[], index: number): string | null {
