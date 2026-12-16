@@ -1,4 +1,5 @@
 export { extractAll } from "./extract-all.ts";
+export { extractNames } from "./extract-names.ts";
 export { extractBlocks } from "#features/blocks/run";
 export { extractEntities } from "#features/entities/run";
 export { extractItems } from "#features/items/run";
@@ -7,7 +8,16 @@ export { BLOCK_FIELD_ORDER, BLOCK_PROPERTIES } from "#features/blocks/properties
 export { ENTITY_FIELD_ORDER, ENTITY_PROPERTIES } from "#features/entities/properties";
 export { ITEM_FIELD_ORDER, ITEM_PROPERTIES } from "#features/items/properties";
 export type { PropertyKind, PropertyMeta, PropertyTable } from "#core/pipeline/property";
-export type { ExtractAllResult, ExtractOptions, ExtractResult, FeatureInfo } from "#types/extract";
+export type {
+  ExtractAllResult,
+  ExtractNamesIds,
+  ExtractNamesOptions,
+  ExtractNamesResult,
+  ExtractOptions,
+  ExtractResult,
+  FeatureInfo,
+  LanguageNames,
+} from "#types/extract";
 export type { ArmorInfo, FoodValue, ItemData, SmeltableInfo, WeaponInfo } from "#types/item";
 export type {
   BlockData,

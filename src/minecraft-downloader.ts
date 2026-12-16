@@ -151,20 +151,33 @@ export async function downloadMinecraftVersion(
   };
 }
 
-export async function downloadLanguageMap(
+export function normalizeLanguageCodes(languages: string[]): string[] {
+  const codes = new Set<string>();
+  for (const language of languages) {
+    const lang = language.toLowerCase();
+    if (!/^[a-z0-9_]+$/.test(lang)) {
+      throw new Error(`Invalid language code '${language}'. Expected a code such as en_us.`);
+    }
+    codes.add(lang);
+  }
+  return [...codes];
+}
+
+export async function downloadLanguageMaps(
   versionId: string,
-  language: string,
+  languages: string[],
   cacheDir?: string,
-): Promise<Record<string, string>> {
-  const lang = language.toLowerCase();
-  if (!/^[a-z0-9_]+$/.test(lang)) {
-    throw new Error(`Invalid language code '${language}'. Expected a code such as en_us.`);
-  }
+): Promise<Record<string, Record<string, string>>> {
+  const codes = normalizeLanguageCodes(languages);
   const cache = getExtractionCache(cacheDir);
-  const cached = cache.getLang(versionId, lang);
-  if (cached) {
-    return cached;
+  const maps: Record<string, Record<string, string>> = {};
+  const missing: string[] = [];
+  for (const lang of codes) {
+    const cached = cache.getLang(versionId, lang);
+    if (cached) maps[lang] = cached;
+    else missing.push(lang);
   }
+  if (missing.length === 0) return maps;
 
   const manifest = await fetchVersionManifest(cacheDir);
   const versionEntry = manifest.versions.find(v => v.id.toLowerCase() === versionId.toLowerCase());
@@ -187,26 +200,41 @@ export async function downloadLanguageMap(
   }
   const index = (await indexRes.json()) as { objects?: Record<string, { hash: string; size: number }> };
   const objects = index.objects ?? {};
-  const key = `minecraft/lang/${lang}.json`;
-  const asset = objects[key];
-  if (!asset) {
-    const available = Object.keys(objects)
-      .filter(name => name.startsWith("minecraft/lang/") && name.endsWith(".json"))
-      .map(name => name.slice("minecraft/lang/".length, -".json".length))
-      .toSorted();
-    throw new Error(
-      `Language '${lang}' is not available for ${versionId}. Available languages: ${available.join(", ")}`,
-    );
-  }
 
-  const assetUrl = `https://resources.download.minecraft.net/${asset.hash.slice(0, 2)}/${asset.hash}`;
-  const assetRes = await fetchWithTimeout(assetUrl);
-  if (!assetRes.ok) {
-    throw new Error(`Failed to download language '${lang}' for ${versionId}: ${assetRes.status}`);
-  }
-  const langMap = JSON.parse(await assetRes.text()) as Record<string, string>;
-  cache.setLang(versionId, lang, langMap);
-  return langMap;
+  await Promise.all(
+    missing.map(async lang => {
+      const key = `minecraft/lang/${lang}.json`;
+      const asset = objects[key];
+      if (!asset) {
+        const available = Object.keys(objects)
+          .filter(name => name.startsWith("minecraft/lang/") && name.endsWith(".json"))
+          .map(name => name.slice("minecraft/lang/".length, -".json".length))
+          .toSorted();
+        throw new Error(
+          `Language '${lang}' is not available for ${versionId}. Available languages: ${available.join(", ")}`,
+        );
+      }
+
+      const assetUrl = `https://resources.download.minecraft.net/${asset.hash.slice(0, 2)}/${asset.hash}`;
+      const assetRes = await fetchWithTimeout(assetUrl);
+      if (!assetRes.ok) {
+        throw new Error(`Failed to download language '${lang}' for ${versionId}: ${assetRes.status}`);
+      }
+      const langMap = JSON.parse(await assetRes.text()) as Record<string, string>;
+      cache.setLang(versionId, lang, langMap);
+      maps[lang] = langMap;
+    }),
+  );
+  return maps;
+}
+
+export async function downloadLanguageMap(
+  versionId: string,
+  language: string,
+  cacheDir?: string,
+): Promise<Record<string, string>> {
+  const maps = await downloadLanguageMaps(versionId, [language], cacheDir);
+  return maps[language.toLowerCase()]!;
 }
 
 function formatSize(bytes: number): string {

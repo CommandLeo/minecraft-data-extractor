@@ -25,6 +25,37 @@ export interface ExtractOptions {
   listFeatures?: boolean;
 }
 
+export interface ExtractNamesOptions {
+  version?: string;
+  /** Minecraft language codes, e.g. `["zh_cn", "it_it"]`. */
+  langs: string[];
+  cacheDir?: string;
+  /** Restrict each listed domain to these ids; omitted domains are empty. */
+  ids?: ExtractNamesIds;
+  /** Logging options. Library calls default to "off". */
+  log?: LogMode;
+  logLevel?: LogLevel;
+  silent?: boolean;
+  json?: boolean;
+}
+
+export interface ExtractNamesIds {
+  blocks?: string[];
+  items?: string[];
+  entities?: string[];
+}
+
+export interface LanguageNames {
+  blocks: Record<string, string>;
+  items: Record<string, string>;
+  entities: Record<string, string>;
+}
+
+export interface ExtractNamesResult {
+  version: string;
+  languages: Record<string, LanguageNames>;
+}
+
 export interface ExtractAllResult {
   version: string;
   data: {

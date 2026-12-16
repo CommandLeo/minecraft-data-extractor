@@ -73,10 +73,17 @@ The complete inventory is in [features.md](features.md).
 ## Library
 
 ```ts
-import { extractAll, extractBlocks, extractEntities, extractItems, extractMapColors } from "minecraft-data-extractor";
+import {
+  extractAll,
+  extractBlocks,
+  extractEntities,
+  extractItems,
+  extractMapColors,
+  extractNames,
+} from "minecraft-data-extractor";
 ```
 
-All functions take the same options and do not write files unless `outputPath` is set.
+The extraction functions take `ExtractOptions` and write nothing unless `outputPath` is set. `extractNames` has its own options described below.
 
 ```ts
 interface ExtractOptions {
@@ -113,7 +120,14 @@ const entities = await extractEntities({ version: "26.3" });
 
 const palette = await extractMapColors({ version: "26.3" });
 // Record<string, string> // map color name -> #rrggbb or "transparent"
+
+const names = await extractNames({ version: "26.3", langs: ["en_us", "it_it"] });
+// { version, languages: { en_us: { blocks, items, entities }, it_it: { ... } } }
+// Each map is keyed by id, e.g. blocks.stone = "Stone", derived from
+// block.minecraft.*, item.minecraft.* and entity.minecraft.* translation keys.
 ```
+
+`extractNames` takes `{ version?, langs, cacheDir?, ids?, log?, logLevel?, silent?, json? }`. It reads language files from the asset index and does not download the client JAR or decompile anything. Each domain only includes keys whose suffix is a valid ID (`[a-z0-9_]+`); subkeys such as `block.minecraft.banner.base.black` are ignored. Music disc item names include their song title from `jukebox_song.minecraft.*`; wall banners have no translation key of their own and are not synthesized. Block-item names (such as `stone`) exist only under `blocks`, not `items`. When `ids` is set, each listed domain is filtered to those IDs and an omitted domain is empty.
 
 `features` lists the enabled module ids and `skipped` maps skipped module ids to the reason.
 
