@@ -60,12 +60,12 @@
     "tree-sitter-java": "^0.23.5"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.5",
-    "@types/node": "^22.20.5",
-    "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0",
-    "tsdown": "^0.23.9",
-    "typescript": "7.1.0-beta"
+    "@types/bun": "^1.5.0",
+    "@types/node": "^22.20.8",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "tsdown": "^0.23.11",
+    "typescript": "7.1.2"
   },
   "engines": {
     "node": ">=22.12.0"
