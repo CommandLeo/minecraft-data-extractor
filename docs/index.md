@@ -35,6 +35,7 @@ The exact version string is only used to download the JAR, name cache paths and 
 
 - Block and entity rows are flat scalars or **condition maps** keyed by state (`waterlogged=true`, `baby=false`, `context=above`). Item rows are flat.
 - A field written by an enabled module is always present. `null` means the row has no value for it; collections use `[]`. A field is absent only when its module is disabled.
+- `blocks`, `items` and `entities` rows follow vanilla registry order (Java declaration order of the registry class), not alphabetical order.
 - Field order follows the property tables in `src/features/<domain>/properties.ts`.
 - Row ids, id arrays and tag predicates omit the default `minecraft:` namespace, e.g. `oak_planks`. Pass `--namespaced-ids` to keep it.
 

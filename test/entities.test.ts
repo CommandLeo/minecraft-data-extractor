@@ -803,6 +803,40 @@ describe("entity xp", () => {
 describe("entity extraction", () => {
   afterEach(() => configureLog({ mode: "text" }));
 
+  test("returns rows in registry declaration order", () => {
+    configureLog({ mode: "off" });
+    const data: Record<string, unknown> = {
+      "entity.registry": {
+        hierarchy: { internalName: () => "net/minecraft/world/entity/monster/Zombie" },
+        entityIds: new Map([
+          ["ZEBRA", "zebra"],
+          ["ALPHA", "alpha"],
+        ]),
+      },
+      "shared.tag-ids": { ids: { blocks: new Map() } },
+    };
+    const ctx = {
+      source: () =>
+        `public class EntityTypes {
+          public static final EntityType<Zombie> ZEBRA = register(
+            EntityTypeIds.ZEBRA,
+            Builder.of(Zombie::new, MobCategory.MONSTER).sized(0.6F, 1.95F).eyeHeight(1.74F)
+          );
+          public static final EntityType<Zombie> ALPHA = register(
+            EntityTypeIds.ALPHA,
+            Builder.of(Zombie::new, MobCategory.MONSTER).sized(0.6F, 1.95F).eyeHeight(1.74F)
+          );
+        }`,
+      data: (key: string) => data[key],
+      zip: {},
+      lang: { "entity.minecraft.zebra": "Zebra", "entity.minecraft.alpha": "Alpha" },
+      progress: () => ({ update: () => {}, close: () => {}, done: () => {} }),
+    } as unknown as ModuleContext;
+
+    const rows = extractEntityRows(ctx, new Map());
+    expect(rows.map(row => row.id)).toEqual(["minecraft:zebra", "minecraft:alpha"]);
+  });
+
   test("closes the progress bar when a module throws", () => {
     configureLog({ mode: "off" });
     const calls: string[] = [];

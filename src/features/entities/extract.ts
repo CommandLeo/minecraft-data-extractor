@@ -68,5 +68,5 @@ export function extractEntityRows(
     progress.close();
   }
 
-  return entities.toSorted((a, b) => a.id.localeCompare(b.id));
+  return entities;
 }

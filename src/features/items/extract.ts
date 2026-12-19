@@ -146,7 +146,7 @@ export function extractItemRows(
     progress.close();
   }
 
-  return Array.from(items.values()).toSorted((a, b) => a.id.localeCompare(b.id));
+  return Array.from(items.values());
 }
 
 function emit(

@@ -285,7 +285,7 @@ export function extractBlockRows(
     progress.close();
   }
 
-  return Array.from(blocks.values()).toSorted((a, b) => a.id.localeCompare(b.id));
+  return Array.from(blocks.values());
 }
 
 function emit(
