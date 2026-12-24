@@ -3,8 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { BLOCK_PROPERTIES } from "#features/blocks/properties";
+import { EFFECT_PROPERTIES } from "#features/effects/properties";
 import { ENTITY_PROPERTIES } from "#features/entities/properties";
 import { ITEM_PROPERTIES } from "#features/items/properties";
+import { POTION_PROPERTIES } from "#features/potions/properties";
 
 const ROOT = path.resolve(import.meta.dir, "..");
 const DOCS = path.join(ROOT, "docs");
@@ -22,6 +24,8 @@ describe("documentation coverage", () => {
     ["blocks", BLOCK_PROPERTIES],
     ["items", ITEM_PROPERTIES],
     ["entities", ENTITY_PROPERTIES],
+    ["effects", EFFECT_PROPERTIES],
+    ["potions", POTION_PROPERTIES],
   ] as const) {
     test(`${domain}.md documents every property`, () => {
       const text = readDoc(`${domain}.md`);

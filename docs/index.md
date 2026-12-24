@@ -23,6 +23,8 @@ client.jar
 | [blocks.md](blocks.md)             | Block row and how each block field is extracted                       |
 | [items.md](items.md)               | Item row and how each item field is extracted                         |
 | [entities.md](entities.md)         | Entity row and how each entity field is extracted                     |
+| [effects.md](effects.md)           | Effect row and how each field is extracted                            |
+| [potions.md](potions.md)           | Potion row, color calculation, tipped arrow names and fields          |
 | [shapes.md](shapes.md)             | Shape evaluation, collision contexts and measurement                  |
 | [internals.md](internals.md)       | Download, decompilation, caches and source parsing                    |
 | [contributing.md](contributing.md) | Adding a property or feature, tests, verification                     |

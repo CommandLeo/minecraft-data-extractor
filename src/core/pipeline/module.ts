@@ -39,7 +39,7 @@ export interface ModuleImpl<Row, State = unknown> {
 
 export interface FeatureModule<Row> {
   id: string;
-  group: "block" | "item" | "entity" | "shared";
+  group: "block" | "item" | "entity" | "effect" | "potion" | "shared";
   /** Output fields this module writes; metadata lives in the domain property table. */
   properties: readonly (keyof Row)[];
   /** Always selected when its group runs, even with --only. */

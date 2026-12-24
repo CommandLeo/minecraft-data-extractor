@@ -20,6 +20,43 @@ export interface BlockItemIdMaps {
   expandedBlocks: Set<string>;
 }
 
+export interface RegisterEntry {
+  fieldName: string;
+  args: Parser.SyntaxNode[];
+  builder: Parser.SyntaxNode;
+}
+
+/** Iterates `NAME = register(...)` field declarations and returns the field name, args and builder. */
+export function parseRegisterEntries(source: string): RegisterEntry[] {
+  const entries: RegisterEntry[] = [];
+  for (const field of parseJavaSource(source).rootNode.descendantsOfType("field_declaration")) {
+    const declarator = getVariableDeclarator(field);
+    if (!declarator || declarator.value.type !== "method_invocation") continue;
+    if (declarator.value.childForFieldName("name")?.text !== "register") continue;
+    const args = getMethodArguments(declarator.value);
+    const builder = args[1];
+    if (!builder) continue;
+    entries.push({ fieldName: declarator.name, args, builder });
+  }
+  return entries;
+}
+
+/** Parses `NAME = factory("id", ...)` constants from registry-like classes. */
+export function parseRegisteredFieldIds(source: string | undefined, factoryName = "register"): Map<string, string> {
+  const ids = new Map<string, string>();
+  if (!source) return ids;
+
+  for (const field of parseJavaSource(source).rootNode.descendantsOfType("field_declaration")) {
+    const declarator = getVariableDeclarator(field);
+    if (!declarator || declarator.value.type !== "method_invocation") continue;
+    const call = declarator.value;
+    if (call.childForFieldName("name")?.text !== factoryName) continue;
+    const id = stringValue(getMethodArguments(call)[0]);
+    if (id) ids.set(declarator.name, id);
+  }
+  return ids;
+}
+
 /** Parses field name -> id for declarations whose type matches, resolving each id from its arguments. */
 export function parseFieldIds(
   fields: Parser.SyntaxNode[],

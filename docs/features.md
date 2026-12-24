@@ -8,10 +8,10 @@ A feature is one module in `src/features/**/modules/` (plus the shared modules).
 - `--only <ids>`: select exactly these (plus their `requires` closure). Comma separated; `block.*` and `item.food` style prefixes work.
 - `--enable <ids>`: add to the default set.
 - `--disable <ids>`: remove these and every feature that transitively requires one. A dependency disabled this way is not re-added by `--only`; the dependent is skipped instead.
-- `implicit` features are always selected: the three domain registries and `shared.map-colors`.
+- `implicit` features are always selected: the domain registries and `shared.map-colors`.
 - Missing required classes or `UnsupportedFeature` skip a module and its dependents at runtime; the result's `features` and `skipped` fields report the outcome.
 
-Module ids use the `block.*`, `item.*`, `entity.*` and `shared.*` prefixes.
+Module ids use the `block.*`, `item.*`, `entity.*`, `effect.*`, `potion.*` and `shared.*` prefixes.
 
 ## Shared modules
 
@@ -26,8 +26,23 @@ Module ids use the `block.*`, `item.*`, `entity.*` and `shared.*` prefixes.
 | `shared.entity-classes`      |          |          |        | Declares every living entity class so entity modules can read them.                                        |
 | `shared.entity-tags`         |          |          |        | Loads `undead`, `can_equip_saddle`, `cannot_be_pushed_onto_boats`, `can_breathe_under_water`.              |
 | `shared.map-colors`          | yes      |          |        | Parses the `MapColor` palette; returned as `mapColors` by `all` and by the `extractBlocks` library result. |
+| `shared.mob-effects`         |          |          |        | Parses `MobEffects` registrations; shared effect id/color metadata for effect and potion extractors.       |
 | `shared.tag-ids`             |          |          |        | Maps `BlockTags`/`ItemTags` constant names to tag paths.                                                   |
 | `shared.weathering-prefixes` |          |          |        | Reads weathering state order, prefixes and per-block special names.                                        |
+
+## Effect features
+
+| Feature                      | Implicit | Requires                                | Writes                                                                                       | Purpose                                                    |
+| ---------------------------- | -------- | --------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `effect.registry`            | yes      | `shared.mob-effects`                    | `id`, `name`, `color`, `category`, `instantaneous`, `blendIn`, `blendOut`, `blendOutAdvance` | Enumerates `MobEffects` registrations and their metadata.  |
+| `effect.attribute-modifiers` |          | `effect.registry`, `shared.mob-effects` | `attributeModifiers`                                                                         | Reads `addAttributeModifier` calls from each registration. |
+| `effect.sound`               |          | `effect.registry`, `shared.mob-effects` | `soundOnAdded`                                                                               | Reads `withSoundOnAdded` calls from each registration.     |
+
+## Potion features
+
+| Feature           | Implicit | Requires             | Writes                                                                             | Purpose                                                  |
+| ----------------- | -------- | -------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `potion.registry` | yes      | `shared.mob-effects` | `id`, `name`, `splashName`, `lingeringName`, `tippedArrowName`, `color`, `effects` | Enumerates `Potions` registrations and their item names. |
 
 ## Block features
 

@@ -57,7 +57,7 @@ Relative output paths land in `out/`. `-v` picks the version and defaults to the
 ```ts
 import { extractAll, extractBlocks } from "minecraft-data-extractor";
 
-const { data } = await extractAll({ version: "latest" });
+const { data } = await extractAll();
 // data: { blocks, items, entities, mapColors }
 
 const { data } = await extractBlocks({ only: "block.collision-shapes" });
@@ -81,6 +81,8 @@ The dev scripts write `out/*.json`. The [contributing guide](docs/contributing.m
 - [Blocks](docs/blocks.md)
 - [Items](docs/items.md)
 - [Entities](docs/entities.md)
+- [Effects](docs/effects.md)
+- [Potions](docs/potions.md)
 - [Condition maps](docs/conditions.md)
 - [Features](docs/features.md)
 - [Architecture and internals](docs/architecture.md)

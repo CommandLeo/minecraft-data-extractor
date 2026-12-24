@@ -58,7 +58,7 @@ All features are enabled by default. Every output field belongs to a feature mod
 
 - `--only` selects the listed features and pulls in their `requires` dependencies.
 - `--disable` removes the listed features and every feature that transitively requires one. An explicitly disabled dependency wins over `--only`: the dependent is skipped instead of re-enabling the dependency.
-- `implicit` features are always selected: `block.registry`, `item.registry`, `entity.registry`, and `shared.map-colors`. Registries enumerate the rows; map colors are part of every block output.
+- `implicit` features are always selected: `block.registry`, `item.registry`, `entity.registry`, `effect.registry`, `potion.registry`, and `shared.map-colors`. Registries enumerate the rows; map colors are part of every block output.
 - On `all`, `--only` is scoped per domain. A domain with no matching feature stays empty. Shared features disable their dependents in every domain.
 
 The complete inventory is in [features.md](features.md).
@@ -80,6 +80,8 @@ import {
   extractItems,
   extractMapColors,
   extractNames,
+  extractEffects,
+  extractPotions,
 } from "minecraft-data-extractor";
 ```
 
@@ -106,22 +108,28 @@ interface ExtractOptions {
 Results:
 
 ```ts
-const all = await extractAll({ version: "26.3" });
+const all = await extractAll();
 // { version, data: { blocks, items, entities, mapColors } }
 
-const blocks = await extractBlocks({ version: "26.3" });
+const blocks = await extractBlocks();
 // { version, data: { blocks, mapColors }, features, skipped }
 
-const items = await extractItems({ version: "26.3" });
+const items = await extractItems();
 // { version, data: ItemData[], features, skipped }
 
-const entities = await extractEntities({ version: "26.3" });
+const entities = await extractEntities();
 // { version, data: EntityData[], features, skipped }
 
-const palette = await extractMapColors({ version: "26.3" });
+const palette = await extractMapColors();
 // Record<string, string> // map color name -> #rrggbb or "transparent"
 
-const names = await extractNames({ version: "26.3", langs: ["en_us", "it_it"] });
+const effects = await extractEffects();
+// { version, data: EffectData[], features, skipped } // standalone; not part of extractAll
+
+const potions = await extractPotions();
+// { version, data: PotionData[], features, skipped } // standalone; not part of extractAll
+
+const names = await extractNames({ langs: ["en_us", "it_it"] });
 // { version, languages: { en_us: { blocks, items, entities }, it_it: { ... } } }
 // Each map is keyed by id, e.g. blocks.stone = "Stone", derived from
 // block.minecraft.*, item.minecraft.* and entity.minecraft.* translation keys.
