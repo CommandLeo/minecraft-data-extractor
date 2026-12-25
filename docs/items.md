@@ -14,10 +14,10 @@ Field order follows `ITEM_PROPERTIES` in `src/features/items/properties.ts`.
 
 ### Registry: `item.registry`
 
-| Field  | Type   | Rule                                                                                                                                                    |
-| ------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`   | string | The id resolved from the item's `ItemIds`/`BlockItemIds` argument, without the default `minecraft:` namespace.                                          |
-| `name` | string | `item.minecraft.<id>`, or `block.minecraft.<id>` for block items. Music discs append the `jukebox_song` title after `" - "`. Missing names fail loudly. |
+| Field  | Type   | Rule                                                                                                                                                                                    |
+| ------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`   | string | The id resolved from the item's `ItemIds`/`BlockItemIds` argument, without the default `minecraft:` namespace.                                                                          |
+| `name` | string | `item.minecraft.<id>.new`, then `item.minecraft.<id>`, or `block.minecraft.<id>` for block items. Music discs append the `jukebox_song` title after `" - "`. Missing names fail loudly. |
 
 ### Defaults: `item.game-defaults`
 

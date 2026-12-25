@@ -33,10 +33,16 @@ describe("language names", () => {
         "item.minecraft.black_dye": "Black Dye",
         "item.minecraft.music_disc_13": "Music Disc",
         "jukebox_song.minecraft.13": "C418 - 13",
+        "item.minecraft.creeper_banner_pattern": "Banner Pattern",
+        "item.minecraft.creeper_banner_pattern.new": "Creeper Charge Banner Pattern",
       }),
     ).toEqual({
       blocks: { black_banner: "Black Banner" },
-      items: { black_dye: "Black Dye", music_disc_13: "Music Disc 13" },
+      items: {
+        black_dye: "Black Dye",
+        music_disc_13: "Music Disc 13",
+        creeper_banner_pattern: "Creeper Charge Banner Pattern",
+      },
       entities: {},
     });
   });
