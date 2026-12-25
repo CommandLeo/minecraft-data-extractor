@@ -1,6 +1,6 @@
 # Potions
 
-`extractPotions` is a library function that reads `Potions` registrations. It is not part of `extractAll` and has no CLI command.
+`extractPotions` is a library function that reads `Potions` registrations. Use `extract(["potions"])` or the CLI `extract potions` to combine it with other targets.
 
 ```ts
 import { extractPotions } from "minecraft-data-extractor";

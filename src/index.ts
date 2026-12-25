@@ -1,3 +1,4 @@
+export { extract } from "./extract.ts";
 export { extractAll } from "./extract-all.ts";
 export { extractNames } from "./extract-names.ts";
 export { extractBlocks } from "#features/blocks/run";
@@ -9,14 +10,19 @@ export { extractPotions } from "#features/potions/run";
 export { BLOCK_FIELD_ORDER, BLOCK_PROPERTIES } from "#features/blocks/properties";
 export { ENTITY_FIELD_ORDER, ENTITY_PROPERTIES } from "#features/entities/properties";
 export { ITEM_FIELD_ORDER, ITEM_PROPERTIES } from "#features/items/properties";
+export { EXTRACT_TARGETS } from "./extract-types.ts";
 export type { PropertyKind, PropertyMeta, PropertyTable } from "#core/pipeline/property";
 export type {
   ExtractAllResult,
+  ExtractManyResult,
   ExtractNamesIds,
   ExtractNamesOptions,
   ExtractNamesResult,
   ExtractOptions,
   ExtractResult,
+  ExtractSelectedData,
+  ExtractTarget,
+  ExtractTargetMap,
   FeatureInfo,
   LanguageNames,
 } from "#types/extract";

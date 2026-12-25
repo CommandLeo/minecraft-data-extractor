@@ -13,9 +13,9 @@
 7. **Decompile:** selected classes are decompiled in batches, cached by version and internal name.
 8. **Create modules:** each remaining module's `create(ctx)` runs in dependency order. It may return `data` for dependent modules and `apply`/setter callbacks for rows. `UnsupportedFeature` skips the module and its dependents.
 
-`runPipeline` then validates the domain registry module, calls the domain extractor (`extractBlockRows`, `extractItemRows`, `extractEntityRows`) and projects rows.
+`preparePipeline` is followed by domain extraction: the target's required module is validated (the registry for row domains), the domain extractor (`extractBlockRows`, `extractItemRows`, `extractEntityRows`, `extractEffectRows`, `extractPotionRows`) runs, and rows are projected.
 
-`extractAll` scopes the selection for each domain, resolves and decompiles the union of modules once, then runs all three extractors against the same `ModuleContext`.
+`extract` scopes the selection for each requested target, resolves and decompiles the union of modules once, then runs each domain extractor against the same `ModuleContext`. Each domain exports a descriptor from its `run.ts`; `src/extract-core.ts` combines them. `extractAll` is a deprecated wrapper around `extract` with blocks, items, entities, and map colors.
 
 ## Feature modules
 
@@ -24,7 +24,7 @@ A module is a `FeatureModule<Row>` (`src/core/pipeline/module.ts`):
 ```ts
 interface FeatureModule<Row> {
   id: string;
-  group: "block" | "item" | "entity" | "shared";
+  group: "block" | "item" | "entity" | "effect" | "potion" | "shared";
   properties: readonly (keyof Row)[]; // fields this module writes
   implicit?: boolean; // always selected in its domain
   requires?: readonly string[]; // module ids
@@ -40,7 +40,7 @@ interface ModuleImpl<Row, State> {
 
 - `properties` drives output projection. A field written by code but absent from an enabled module's `properties` is dropped.
 - Modules run in topological order, so a module sees the rows already written by its dependencies.
-- Domain extractors own the row loop; they enumerate blocks/items/entities, evaluate the Java property chain into an intermediate props object, then call each module's `apply`.
+- Domain extractors own the row loop; they enumerate blocks, items, entities, effects and potions, evaluate the Java property chain into an intermediate props object where needed, then call each module's `apply`.
 - Block and item modules may also register `setters` for Java builder methods (`strength`, `lightLevel`, `stacksTo`, …); the evaluator calls them while walking the source chain.
 - `shared` modules provide data or shared classes: tag maps, dye colors, weathering prefixes, loot tables, collision-shape class sets, living-entity class sets.
 

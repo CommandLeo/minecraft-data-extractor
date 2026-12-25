@@ -137,10 +137,7 @@ export interface BlockData {
 
 export interface BlockExtractResult {
   version: string;
-  data: {
-    blocks: BlockData[];
-    mapColors: Record<string, string>;
-  };
+  data: BlockData[];
   features: string[];
   skipped: Record<string, string>;
 }

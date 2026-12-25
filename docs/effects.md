@@ -1,6 +1,6 @@
 # Effects
 
-`extractEffects` is a library function that reads `MobEffects` registrations. It is not part of `extractAll` and has no CLI command.
+`extractEffects` is a library function that reads `MobEffects` registrations. Use `extract(["effects"])` or the CLI `extract effects` to combine it with other targets.
 
 ```ts
 import { extractEffects } from "minecraft-data-extractor";

@@ -12,11 +12,9 @@ Useful focused commands:
 ```bash
 bun test test/light.test.ts       # one file
 bun test -t "candle"              # one test name
-bun run extract:blocks --minecraft-version snapshot --only block.collision-shapes -o /tmp/out.json
-bun run extract:blocks --list-features
+bun run src/cli.ts extract blocks --minecraft-version snapshot --only block.collision-shapes --output out.json
+bun run src/cli.ts extract blocks --list-features
 ```
-
-There is no CI; these local commands are the source of truth. Tests are in-memory and must not require the network or a JAR.
 
 ## Adding a property
 
@@ -108,7 +106,7 @@ For extraction changes:
 
 1. Save the existing `out/*.json`.
 2. Run a focused `--only` extraction first.
-3. Run the full domain or `all` extraction.
+3. Run the full target with `extract` or one of the legacy aliases.
 4. Diff the JSON and state intentional changes. Version-specific differences are expected; unexplained changes in unrelated fields are not.
 
 Do not commit `out/`, `.cache/` or `dist/`.
@@ -116,7 +114,8 @@ Do not commit `out/`, `.cache/` or `dist/`.
 ## Code layout
 
 - `src/core/`: CLI plumbing, pipeline, JAR/zip, cache, log, progress, class files, Java parsing.
-- `src/features/<domain>/`: `run.ts` (wiring), `extract.ts` (row loop), `properties.ts` (output metadata), `modules/`, `parsers/`, `shapes/` (blocks only).
+- `src/extract.ts` and `src/extract-core.ts`: target selection and the shared multi-domain extraction runner.
+- `src/features/<domain>/`: `run.ts` (domain descriptor and public wrapper), `extract.ts` (row loop), `properties.ts` (output metadata), `modules/`, `parsers/`, `shapes/` (blocks only).
 - `src/features/shared/`: shared data and class-ref modules.
 - Internal imports use the package aliases `#core/*`, `#features/*`, `#minecraft/*`, `#types/*`.
 

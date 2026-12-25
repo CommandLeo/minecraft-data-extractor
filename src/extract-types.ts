@@ -1,7 +1,26 @@
 import type { LogLevel, LogMode } from "#core/log";
 import type { BlockData } from "#types/block";
+import type { EffectData } from "#types/effect";
 import type { EntityData } from "#types/entity";
 import type { ItemData } from "#types/item";
+import type { PotionData } from "#types/potion";
+
+export const EXTRACT_TARGETS = ["blocks", "items", "entities", "effects", "potions", "mapColors"] as const;
+
+export type ExtractTarget = (typeof EXTRACT_TARGETS)[number];
+
+export interface ExtractTargetMap {
+  blocks: BlockData[];
+  items: ItemData[];
+  entities: EntityData[];
+  effects: EffectData[];
+  potions: PotionData[];
+  mapColors: Record<string, string>;
+}
+
+export type ExtractSelectedData<T extends readonly ExtractTarget[]> = number extends T["length"]
+  ? Partial<{ [K in T[number]]: ExtractTargetMap[K] }>
+  : { [K in T[number]]: ExtractTargetMap[K] };
 
 export interface ExtractOptions {
   version?: string;
@@ -64,6 +83,13 @@ export interface ExtractAllResult {
     entities: EntityData[];
     mapColors: Record<string, string>;
   };
+}
+
+export interface ExtractManyResult<T extends readonly ExtractTarget[] = readonly ExtractTarget[]> {
+  version: string;
+  data: ExtractSelectedData<T>;
+  features: string[];
+  skipped: Record<string, string>;
 }
 
 export interface ExtractResult<T> {

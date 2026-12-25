@@ -1,7 +1,30 @@
 import { Command } from "commander";
 import envPaths from "env-paths";
 
+import type { ExtractTarget } from "#types/extract";
+
 const CACHE_NAME = "minecraft-data";
+
+const CLI_TARGETS: Record<string, ExtractTarget> = {
+  blocks: "blocks",
+  items: "items",
+  entities: "entities",
+  effects: "effects",
+  potions: "potions",
+  "map-colors": "mapColors",
+};
+
+export function parseExtractTargets(values: readonly string[]): ExtractTarget[] {
+  const targets: ExtractTarget[] = [];
+  for (const value of values) {
+    const target = CLI_TARGETS[value];
+    if (!target) {
+      throw new Error(`Unknown extract target '${value}'. Known targets: ${Object.keys(CLI_TARGETS).join(", ")}`);
+    }
+    targets.push(target);
+  }
+  return targets;
+}
 
 export function userCacheDir(): string {
   return envPaths(CACHE_NAME, { suffix: "" }).cache;
@@ -35,7 +58,7 @@ export function addExtractionOptions(command: Command): Command {
     )
     .option("--no-cache", "Keep the JAR, decompiled classes and language data in memory")
     .option("-o, --output <path>", "Output JSON file path (relative paths go to out/; no output by default)")
-    .option("--lang <locale>", "Language used for block, item and entity names", "en_us")
+    .option("--lang <locale>", "Language used for block, item, entity, effect and potion names", "en_us")
     .option("--silent", "Suppress all log output")
     .option("--json", "Print logs as JSON lines (one object per line)")
     .option("--namespaced-ids", "Keep the minecraft: namespace on ids and tags in the output")

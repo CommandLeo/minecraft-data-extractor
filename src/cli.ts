@@ -4,15 +4,15 @@ import { createRequire } from "node:module";
 
 import { Command } from "commander";
 
-import { addExtractionOptions, userCacheDir, type ExtractionCliOptions } from "#core/cli";
-import { printErrorDetails, printStep } from "#core/log";
+import { addExtractionOptions, parseExtractTargets, userCacheDir, type ExtractionCliOptions } from "#core/cli";
+import { configureLogFromOptions, printErrorDetails, printStep, printWarning } from "#core/log";
 import { formatDuration } from "#core/progress";
 import { extractBlocks } from "#features/blocks/run";
 import { extractEntities } from "#features/entities/run";
 import { extractItems } from "#features/items/run";
 import type { ExtractOptions } from "#types/extract";
 
-import { extractAll } from "./extract-all.ts";
+import { extract } from "./extract.ts";
 
 function toRunOptions(options: ExtractionCliOptions): ExtractOptions {
   return {
@@ -35,9 +35,15 @@ function toRunOptions(options: ExtractionCliOptions): ExtractOptions {
 async function runTimed(
   options: ExtractionCliOptions,
   run: (runOptions: ExtractOptions) => Promise<unknown>,
+  deprecated?: string,
 ): Promise<void> {
+  const runOptions = toRunOptions(options);
+  if (deprecated) {
+    configureLogFromOptions(runOptions);
+    printWarning(deprecated);
+  }
   const started = Date.now();
-  await run(toRunOptions(options));
+  await run(runOptions);
   if (!options.listFeatures) printStep("total", formatDuration(Date.now() - started));
 }
 
@@ -45,24 +51,45 @@ export function createCli(): Command {
   const { version } = createRequire(import.meta.url)("../package.json") as { version: string };
   const program = new Command()
     .name("minecraft-data-extractor")
-    .description("Extract Minecraft item, block and entity data")
+    .description("Extract Minecraft data from decompiled sources")
     .version(version);
 
   addExtractionOptions(
-    program.command("all").description("Extract item, block and entity data into one JSON file"),
-  ).action((options: ExtractionCliOptions) => runTimed(options, extractAll));
+    program
+      .command("extract")
+      .description("Extract selected data types into one JSON file")
+      .argument("<targets...>", "Data to extract: blocks, items, entities, effects, potions, map-colors"),
+  ).action((targets: string[], options: ExtractionCliOptions) => {
+    const parsed = parseExtractTargets(targets);
+    return runTimed(options, runOptions => extract(parsed, runOptions));
+  });
 
   addExtractionOptions(
-    program.command("items").description("Extract item data from decompiled Minecraft sources"),
-  ).action((options: ExtractionCliOptions) => runTimed(options, extractItems));
+    program
+      .command("all")
+      .description(
+        "Deprecated: use `extract blocks items entities map-colors`. Extract block, item and entity data and map colors into one JSON file",
+      ),
+  ).action((options: ExtractionCliOptions) =>
+    runTimed(
+      options,
+      runOptions => extract(["blocks", "items", "entities", "mapColors"] as const, runOptions),
+      "`all` is deprecated; use `extract blocks items entities map-colors`",
+    ),
+  );
 
-  addExtractionOptions(
-    program.command("blocks").description("Extract block data from decompiled Minecraft sources"),
-  ).action((options: ExtractionCliOptions) => runTimed(options, extractBlocks));
+  addExtractionOptions(program.command("items").description("Deprecated: use `extract items`")).action(
+    (options: ExtractionCliOptions) => runTimed(options, extractItems, "`items` is deprecated; use `extract items`"),
+  );
 
-  addExtractionOptions(
-    program.command("entities").description("Extract entity data from decompiled Minecraft sources"),
-  ).action((options: ExtractionCliOptions) => runTimed(options, extractEntities));
+  addExtractionOptions(program.command("blocks").description("Deprecated: use `extract blocks`")).action(
+    (options: ExtractionCliOptions) => runTimed(options, extractBlocks, "`blocks` is deprecated; use `extract blocks`"),
+  );
+
+  addExtractionOptions(program.command("entities").description("Deprecated: use `extract entities`")).action(
+    (options: ExtractionCliOptions) =>
+      runTimed(options, extractEntities, "`entities` is deprecated; use `extract entities`"),
+  );
 
   return program;
 }

@@ -50,24 +50,6 @@ interface PipelineSetup<Row, State = unknown> {
   zip: ModuleContext["zip"];
 }
 
-interface PipelineOptions<Row, State = unknown> extends PipelineSetupOptions<Row> {
-  fieldOrder: readonly (keyof Row)[];
-  /** Metadata for every output field; modules list only the ids they write. */
-  propertyTable: PropertyTable<Row>;
-  /** Keep the default `minecraft:` namespace on id-bearing fields. */
-  namespacedIds?: boolean;
-  registryModule?: string;
-  extract(ctx: ModuleContext, impls: Map<string, ModuleImpl<Row, State>>, enabled: Set<string>): Row[] | Promise<Row[]>;
-}
-
-interface PipelineResult<Row> {
-  rows: Partial<Row>[];
-  version: string;
-  enabled: Set<string>;
-  skipped: Map<string, string>;
-  moduleData: Map<string, unknown>;
-}
-
 /** Downloads, resolves and decompiles every selected module without running a domain extractor. */
 export async function preparePipeline<Row, State = unknown>(
   options: PipelineSetupOptions<Row>,
@@ -179,47 +161,6 @@ export async function preparePipeline<Row, State = unknown>(
     zip.close?.();
     clearParseCache();
     throw error;
-  }
-}
-
-export async function runPipeline<Row, State = unknown>(
-  options: PipelineOptions<Row, State>,
-): Promise<PipelineResult<Row>> {
-  const setup = await preparePipeline<Row, State>(options);
-  if (options.registryModule && !setup.enabled.has(options.registryModule)) {
-    printWarning(`registry '${options.registryModule}' is unavailable; nothing extracted`);
-    setup.zip.close?.();
-    clearParseCache();
-    return {
-      rows: [],
-      version: setup.version,
-      enabled: setup.enabled,
-      skipped: setup.skipped,
-      moduleData: setup.moduleData,
-    };
-  }
-  if (options.registryModule) printSection("Extraction");
-  try {
-    const rows = await options.extract(setup.ctx, setup.impls, setup.enabled);
-    const rowsOut = projectRows(
-      rows,
-      options.modules,
-      setup.enabled,
-      options.baseFields,
-      options.fieldOrder,
-      options.propertyTable,
-      options.namespacedIds ?? false,
-    );
-    return {
-      rows: rowsOut,
-      version: setup.version,
-      enabled: setup.enabled,
-      skipped: setup.skipped,
-      moduleData: setup.moduleData,
-    };
-  } finally {
-    setup.zip.close?.();
-    clearParseCache();
   }
 }
 

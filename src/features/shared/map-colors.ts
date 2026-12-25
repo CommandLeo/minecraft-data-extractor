@@ -1,9 +1,9 @@
 import { getFieldDeclarators, getMethodArguments, getNumberLiteral, parseJavaSource, stringValue } from "#core/java";
-import { configureLogFromOptions } from "#core/log";
-import { writeOutput } from "#core/output";
+import { formatCount, printDetail } from "#core/log";
 import { UnsupportedFeature, type FeatureModule } from "#core/pipeline/module";
-import { featureList, runPipeline } from "#core/pipeline/runner";
 import type { ExtractOptions } from "#types/extract";
+
+import { type ExtractDomain, runExtract, writeExtractOutput } from "../../extract-core.ts";
 
 export function parseMapColorPalette(mapColorSource: string): Record<string, string> {
   const palette: Record<string, string> = {};
@@ -81,7 +81,7 @@ export function parseDyeMapColors(
   return maps;
 }
 
-export const mapColorPaletteModule: FeatureModule<any> = {
+const mapColorPaletteModule: FeatureModule<any> = {
   id: "shared.map-colors",
   group: "shared",
   properties: [],
@@ -96,25 +96,23 @@ export const mapColorPaletteModule: FeatureModule<any> = {
   },
 };
 
+export const mapColorDomain: ExtractDomain<"mapColors"> = {
+  target: "mapColors",
+  title: "Minecraft Map Colors",
+  label: "colors",
+  modules: [mapColorPaletteModule],
+  requiredModule: "shared.map-colors",
+  baseFields: [],
+  extract({ moduleData }) {
+    const palette = (moduleData.get("shared.map-colors") ?? {}) as Record<string, string>;
+    printDetail(`extracting ${formatCount(Object.keys(palette).length)} map colors`, 2);
+    return palette;
+  },
+};
+
 /** Extracts only the map color palette, without running the block pipeline. */
 export async function extractMapColors(options: ExtractOptions = {}): Promise<Record<string, string>> {
-  configureLogFromOptions(options);
-  if (options.listFeatures) {
-    featureList([mapColorPaletteModule]);
-    return {};
-  }
-  const result = await runPipeline<any>({
-    title: "Minecraft Map Colors",
-    modules: [mapColorPaletteModule],
-    selection: {},
-    version: options.version,
-    cacheDir: options.cacheDir,
-    baseFields: [],
-    fieldOrder: [],
-    propertyTable: {},
-    extract: () => [],
-  });
-  const palette = (result.moduleData.get("shared.map-colors") ?? {}) as Record<string, string>;
-  if (options.outputPath) writeOutput(options.outputPath, palette, result.version);
-  return palette;
+  const result = await runExtract([mapColorDomain], ["mapColors"], options);
+  if (!options.listFeatures) writeExtractOutput(options, result.data.mapColors, result.version);
+  return result.data.mapColors;
 }

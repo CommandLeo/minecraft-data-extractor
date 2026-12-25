@@ -2,18 +2,24 @@
 
 ## Commands
 
-`src/cli.ts` exposes four commands; the published binary is `minecraft-data-extractor`:
+`src/cli.ts` exposes the `extract` command and deprecated aliases for older commands; the published binary is `minecraft-data-extractor`:
 
 ```bash
-npx minecraft-data-extractor all       # blocks, items, entities and map colors in one file
-npx minecraft-data-extractor blocks
-npx minecraft-data-extractor items
-npx minecraft-data-extractor entities
+npx minecraft-data-extractor extract blocks items entities map-colors
+npx minecraft-data-extractor extract effects potions
+npx minecraft-data-extractor extract items -o items.json
 ```
+
+`extract` takes one or more targets: `blocks`, `items`, `entities`, `effects`, `potions`, and `map-colors`. It resolves and decompiles the union of the selected domains once, then runs each extractor against the same context. The output is an object keyed by the requested targets, such as `{ blocks, items, mapColors }` or `{ effects, potions }`. This holds for a single target too.
+
+The old `all`, `blocks`, `items`, and `entities` commands remain as deprecated aliases:
+
+- `all` writes `{ blocks, items, entities, mapColors }`.
+- Single-domain commands write an array.
 
 After a global install the same commands are available without `npx`.
 
-Development scripts wrap the same commands and write into `out/`:
+Development scripts wrap the old aliases and write into `out/`:
 
 | Script                     | Output                        |
 | -------------------------- | ----------------------------- |
@@ -21,8 +27,6 @@ Development scripts wrap the same commands and write into `out/`:
 | `bun run extract:blocks`   | `out/blocks-{version}.json`   |
 | `bun run extract:items`    | `out/items-{version}.json`    |
 | `bun run extract:entities` | `out/entities-{version}.json` |
-
-`all` resolves and decompiles the union of the three domains once, then runs each extractor against the same context. Its output is `{ blocks, items, entities, mapColors }`. The single-domain commands write an array.
 
 ## Options
 
@@ -33,7 +37,7 @@ Development scripts wrap the same commands and write into `out/`:
 | `-c, --cache-dir <path>`            | Cache directory for the JAR, decompiled sources and language files. Default: the OS user cache directory.                                                                       |
 | `--no-cache`                        | Keep everything in memory. Slower for focused class-ref checks, but leaves no files.                                                                                            |
 | `-o, --output <path>`               | Write JSON here. Relative paths resolve under `out/` unless they already start with `out/`. `{version}` is replaced with the resolved version. Without `-o` nothing is written. |
-| `--lang <locale>`                   | Language for block, item and entity names. Default `en_us`.                                                                                                                     |
+| `--lang <locale>`                   | Language for block, item, entity, effect and potion names. Default `en_us`.                                                                                                     |
 | `--namespaced-ids`                  | Keep the default `minecraft:` namespace on ids and tags in the output.                                                                                                          |
 | `--only <ids>`                      | Run only the listed features and their dependencies. Comma separated; prefix wildcards such as `block.*` work.                                                                  |
 | `--enable <ids>`                    | Enable extra features on top of the default set.                                                                                                                                |
@@ -46,10 +50,11 @@ Development scripts wrap the same commands and write into `out/`:
 Examples:
 
 ```bash
-bun run src/cli.ts blocks --minecraft-version snapshot --cache-dir .cache -o /tmp/blocks.json
-bun run src/cli.ts blocks --minecraft-version snapshot --only block.collision-shapes
-bun run src/cli.ts items --minecraft-version 26.4 --lang it_it -o 'out/{version}/items.json'
-bun run src/cli.ts blocks --list-features
+bun run src/cli.ts extract blocks map-colors --minecraft-version snapshot --cache-dir .cache --output /tmp/data.json
+bun run src/cli.ts extract effects potions --minecraft-version snapshot
+bun run src/cli.ts extract blocks --only block.collision-shapes
+bun run src/cli.ts extract items --minecraft-version 26.4 --lang it_it --output 'out/{version}/items.json'
+bun run src/cli.ts extract blocks --list-features
 ```
 
 ## Feature selection
@@ -58,8 +63,8 @@ All features are enabled by default. Every output field belongs to a feature mod
 
 - `--only` selects the listed features and pulls in their `requires` dependencies.
 - `--disable` removes the listed features and every feature that transitively requires one. An explicitly disabled dependency wins over `--only`: the dependent is skipped instead of re-enabling the dependency.
-- `implicit` features are always selected: `block.registry`, `item.registry`, `entity.registry`, `effect.registry`, `potion.registry`, and `shared.map-colors`. Registries enumerate the rows; map colors are part of every block output.
-- On `all`, `--only` is scoped per domain. A domain with no matching feature stays empty. Shared features disable their dependents in every domain.
+- `implicit` features are always selected: `block.registry`, `item.registry`, `entity.registry`, `effect.registry`, `potion.registry`, and `shared.map-colors`. Registries enumerate the rows. `shared.map-colors` belongs to the separate `mapColors` target; it is not part of block output.
+- On a multi-target extraction, `--only` is scoped per target domain. A domain with no matching feature stays empty. Shared features disable their dependents in every domain.
 
 The complete inventory is in [features.md](features.md).
 
@@ -74,18 +79,32 @@ The complete inventory is in [features.md](features.md).
 
 ```ts
 import {
+  extract,
   extractAll,
   extractBlocks,
   extractEntities,
+  extractEffects,
   extractItems,
   extractMapColors,
   extractNames,
-  extractEffects,
   extractPotions,
 } from "minecraft-data-extractor";
 ```
 
-The extraction functions take `ExtractOptions` and write nothing unless `outputPath` is set. `extractNames` has its own options described below.
+`extract` takes a list of target names and the options object. The result `data` object has only the requested keys.
+
+```ts
+const { data } = await extract(["blocks", "effects"], { outputPath: "data.json" });
+// data: { blocks: BlockData[], effects: EffectData[] }
+// data.json contains { blocks: [...], effects: [...] }
+
+const palette = await extract(["mapColors"]);
+// { version, data: { mapColors: Record<string, string> }, features, skipped }
+```
+
+Targets are `blocks`, `items`, `entities`, `effects`, `potions`, and `mapColors`. `extract` writes the keyed `data` object to `outputPath`, even when only one target is selected. `extractBlocks` writes a bare block array.
+
+The other extraction functions take `ExtractOptions` and write nothing unless `outputPath` is set. `extractAll` is deprecated and calls `extract(["blocks", "items", "entities", "mapColors"])`. `extractNames` has its own options described below.
 
 ```ts
 interface ExtractOptions {
@@ -108,11 +127,11 @@ interface ExtractOptions {
 Results:
 
 ```ts
-const all = await extractAll();
+const all = await extractAll(); // deprecated
 // { version, data: { blocks, items, entities, mapColors } }
 
 const blocks = await extractBlocks();
-// { version, data: { blocks, mapColors }, features, skipped }
+// { version, data: BlockData[], features, skipped }
 
 const items = await extractItems();
 // { version, data: ItemData[], features, skipped }
@@ -124,10 +143,10 @@ const palette = await extractMapColors();
 // Record<string, string> // map color name -> #rrggbb or "transparent"
 
 const effects = await extractEffects();
-// { version, data: EffectData[], features, skipped } // standalone; not part of extractAll
+// { version, data: EffectData[], features, skipped }
 
 const potions = await extractPotions();
-// { version, data: PotionData[], features, skipped } // standalone; not part of extractAll
+// { version, data: PotionData[], features, skipped }
 
 const names = await extractNames({ langs: ["en_us", "it_it"] });
 // { version, languages: { en_us: { blocks, items, entities }, it_it: { ... } } }

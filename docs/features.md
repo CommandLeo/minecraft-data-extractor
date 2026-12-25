@@ -15,20 +15,20 @@ Module ids use the `block.*`, `item.*`, `entity.*`, `effect.*`, `potion.*` and `
 
 ## Shared modules
 
-| Feature                      | Implicit | Requires | Writes | Purpose                                                                                                    |
-| ---------------------------- | -------- | -------- | ------ | ---------------------------------------------------------------------------------------------------------- |
-| `shared.block-loot-tables`   |          |          |        | Parses `data/minecraft/loot_table/blocks/**.json` into block → item → silk-touch-only.                     |
-| `shared.structures`          |          |          |        | Reads structure template NBT and processor outputs into generated blocks.                                  |
-| `shared.worldgen`            |          |          |        | Reads terrain rules, block state providers and features into block ids.                                    |
-| `shared.block-tags`          |          |          |        | Inverts block tag JSON into block → tags, plus tool and tier maps.                                         |
-| `shared.collision-shapes`    |          |          |        | Declares the block classes that override shape, occlusion, support or light methods.                       |
-| `shared.dye-colors`          |          |          |        | Reads `ColorCollection.VALUES` for color variant expansion.                                                |
-| `shared.entity-classes`      |          |          |        | Declares every living entity class so entity modules can read them.                                        |
-| `shared.entity-tags`         |          |          |        | Loads `undead`, `can_equip_saddle`, `cannot_be_pushed_onto_boats`, `can_breathe_under_water`.              |
-| `shared.map-colors`          | yes      |          |        | Parses the `MapColor` palette; returned as `mapColors` by `all` and by the `extractBlocks` library result. |
-| `shared.mob-effects`         |          |          |        | Parses `MobEffects` registrations; shared effect id/color metadata for effect and potion extractors.       |
-| `shared.tag-ids`             |          |          |        | Maps `BlockTags`/`ItemTags` constant names to tag paths.                                                   |
-| `shared.weathering-prefixes` |          |          |        | Reads weathering state order, prefixes and per-block special names.                                        |
+| Feature                      | Implicit | Requires | Writes | Purpose                                                                                              |
+| ---------------------------- | -------- | -------- | ------ | ---------------------------------------------------------------------------------------------------- |
+| `shared.block-loot-tables`   |          |          |        | Parses `data/minecraft/loot_table/blocks/**.json` into block → item → silk-touch-only.               |
+| `shared.structures`          |          |          |        | Reads structure template NBT and processor outputs into generated blocks.                            |
+| `shared.worldgen`            |          |          |        | Reads terrain rules, block state providers and features into block ids.                              |
+| `shared.block-tags`          |          |          |        | Inverts block tag JSON into block → tags, plus tool and tier maps.                                   |
+| `shared.collision-shapes`    |          |          |        | Declares the block classes that override shape, occlusion, support or light methods.                 |
+| `shared.dye-colors`          |          |          |        | Reads `ColorCollection.VALUES` for color variant expansion.                                          |
+| `shared.entity-classes`      |          |          |        | Declares every living entity class so entity modules can read them.                                  |
+| `shared.entity-tags`         |          |          |        | Loads `undead`, `can_equip_saddle`, `cannot_be_pushed_onto_boats`, `can_breathe_under_water`.        |
+| `shared.map-colors`          | yes      |          |        | Parses the `MapColor` palette; returned by the `mapColors` target and the legacy `all` output.       |
+| `shared.mob-effects`         |          |          |        | Parses `MobEffects` registrations; shared effect id/color metadata for effect and potion extractors. |
+| `shared.tag-ids`             |          |          |        | Maps `BlockTags`/`ItemTags` constant names to tag paths.                                             |
+| `shared.weathering-prefixes` |          |          |        | Reads weathering state order, prefixes and per-block special names.                                  |
 
 ## Effect features
 
